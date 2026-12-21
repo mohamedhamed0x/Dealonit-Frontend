@@ -1,0 +1,360 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import api from "../services/axios";
+import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import ClosureConfirmDialog from "../components/Profile/ClosureConfirmDialog";
+import ListingEditModal from "../components/Profile/ListingEditModal";
+import ListingsSection from "../components/Profile/ListingsSection";
+import ProfileAlert from "../components/Profile/ProfileAlert";
+import ProfileHeader from "../components/Profile/ProfileHeader";
+import ProfileSummary from "../components/Profile/ProfileSummary";
+import VerificationSection from "../components/Profile/VerificationSection";
+import { getApiErrorMessage } from "../utils/apiError";
+import {
+  isValidSaudiPhone,
+  normalizeSaudiPhone,
+} from "../utils/saudiPhone";
+
+const Profile = () => {
+  const { user, setUser, loading: authLoading } = useAuth();
+  const { direction, language, t } = useLanguage();
+  const navigate = useNavigate();
+  const isArabic = language === "ar";
+
+  // الحالات المشتركة
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [listingsLoading, setListingsLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [alert, setAlert] = useState({ type: "", message: "" });
+
+  const [listings, setListings] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [editingListing, setEditingListing] = useState(null);
+  const [editError, setEditError] = useState("");
+  const [closingListing, setClosingListing] = useState(null);
+
+  const handleCloseDialog = useCallback(() => {
+    setClosingListing(null);
+  }, []);
+
+  // YES: for a post-sale commission listing the dialog supplies the declared
+  // actual sale price and explicit confirmation. Prepaid listings close as sold
+  // without any extra payment or commission. Legacy listings snapshot the
+  // admin-configured fixed commission and proceed to payment.
+  const handleListingCloseYes = async (listing, payload = {}) => {
+    if (!listing?._id || actionLoading) return;
+    setActionLoading(true);
+    setAlert({ type: "", message: "" });
+    try {
+      const requestBody = { sold: true };
+      if (listing.pricingModel === "POST_SALE_COMMISSION") {
+        requestBody.salePrice = payload.salePrice;
+        requestBody.saleConfirmed = payload.saleConfirmed === true;
+      }
+      const res = await api.post(
+        `/listings/${listing._id}/closure`,
+        requestBody,
+        { params: { lang: language } },
+      );
+      const data = res.data?.data || {};
+      setClosingListing(null);
+      if (res.data?.paymentRequired === false || !data.payment) {
+        setListings((prev) =>
+          prev.map((item) =>
+            item._id === listing._id
+              ? { ...item, ...(data.listing || {}), status: "closed" }
+              : item,
+          ),
+        );
+        setAlert({
+          type: "success",
+          message:
+            res.data?.message || t("closureSoldWithoutPaymentSuccess"),
+        });
+        return;
+      }
+      navigate(`/payment/${listing._id}`, {
+        state: {
+          payment: data.payment,
+          closure: data.closure,
+          listingTitle: listing.title,
+        },
+      });
+    } catch (err) {
+      setClosingListing(null);
+      setAlert({
+        type: "error",
+        message: getApiErrorMessage(err, t, "closureRequestError"),
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleListingPay = (listing) => {
+    if (!listing?._id) return;
+    navigate(`/payment/${listing._id}`, {
+      state: {
+        listingTitle: listing.title,
+        pricingModel: listing.pricingModel,
+      },
+    });
+  };
+
+  // NO: close the advertisement once without payment and remove it from the
+  // active listings list.
+  const handleListingCloseNo = async (listing) => {
+    if (!listing?._id || actionLoading) return;
+    setActionLoading(true);
+    setAlert({ type: "", message: "" });
+    try {
+      const res = await api.post(
+        `/listings/${listing._id}/closure`,
+        { sold: false },
+        { params: { lang: language } },
+      );
+      setListings((prev) =>
+        prev.filter((item) => item._id !== listing._id),
+      );
+      setClosingListing(null);
+      setAlert({
+        type: "success",
+        message: res.data?.message || t("closureClosedSuccess"),
+      });
+    } catch (err) {
+      setClosingListing(null);
+      setAlert({
+        type: "error",
+        message: getApiErrorMessage(err, t, "closureCloseError"),
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const [profileData, setProfileData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+
+  useEffect(() => {
+    if (user) {
+      setProfileData({
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+      });
+    }
+  }, [user]);
+
+  // جلب إعلانات المستخدم والتصنيفات
+  useEffect(() => {
+    if (authLoading || !user) return;
+
+    api
+      .get(`/users/${user._id}/listings`)
+      .then((res) => setListings(res.data?.data || []))
+      .catch((err) =>
+        setAlert({
+          type: "error",
+          message: getApiErrorMessage(err, t, "profileLoadListingsError"),
+        }),
+      )
+      .finally(() => setListingsLoading(false));
+
+    api
+      .get("/categories")
+      .then((res) => setCategories(res.data?.data || res.data || []))
+      .catch(() => {});
+  }, [authLoading, isArabic, t, user]);
+
+  // تحديث البروفايل
+  const handleProfileSave = async (e) => {
+    e.preventDefault();
+    const normalizedPhone = normalizeSaudiPhone(profileData.phone);
+    if (normalizedPhone && !isValidSaudiPhone(normalizedPhone)) {
+      setAlert({ type: "error", message: t("phoneInvalid") });
+      return;
+    }
+    setIsSavingProfile(true);
+    setAlert({ type: "", message: "" });
+
+    try {
+      const response = await api.put("/users/me", {
+        ...profileData,
+        phone: normalizedPhone,
+      });
+      setUser({ ...user, ...(response.data?.data || response.data) });
+      setIsEditingProfile(false);
+      setAlert({
+        type: "success",
+        message: isArabic
+          ? "تم تحديث البيانات بنجاح"
+          : "Profile updated successfully",
+      });
+    } catch (err) {
+      setAlert({
+        type: "error",
+        message: getApiErrorMessage(err, t, "profileUpdateError"),
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  // تعديل إعلان
+  const handleListingUpdate = async (id, formData, images) => {
+    setActionLoading(true);
+    setEditError("");
+    try {
+      const data = new FormData();
+      const alwaysSendKeys = new Set(["detailedAddress", "lat", "lng"]);
+      Object.entries(formData).forEach(([key, val]) => {
+        if (val || alwaysSendKeys.has(key)) {
+          data.append(key, val ?? "");
+        }
+      });
+      images.forEach((img) => data.append("images", img));
+
+      const res = await api.put(`/listings/${id}`, data, {
+        params: { lang: language },
+      });
+      const updated = res.data?.data || res.data;
+
+      setListings((current) =>
+        current.map((item) =>
+          item._id === id ? { ...item, ...updated } : item,
+        ),
+      );
+      setEditingListing(null);
+      setEditError("");
+      setAlert({
+        type: "success",
+        message: isArabic
+          ? "تم تعديل الإعلان بنجاح"
+          : "Listing updated successfully",
+      });
+    } catch (err) {
+      setEditError(getApiErrorMessage(err, t, "listingUpdateError"));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // حذف إعلان
+  const handleListingDelete = async (listingId) => {
+    if (
+      !window.confirm(
+        isArabic
+          ? "هل أنت متأكد من حذف هذا الإعلان نهائياً؟"
+          : "Are you sure you want to delete this listing?",
+      )
+    )
+      return;
+
+    setActionLoading(true);
+    try {
+      await api.delete(`/listings/${listingId}`);
+      setListings((prev) => prev.filter((item) => item._id !== listingId));
+      setAlert({
+        type: "success",
+        message: isArabic
+          ? "تم حذف الإعلان بنجاح"
+          : "Listing deleted successfully",
+      });
+    } catch (err) {
+      setAlert({
+        type: "error",
+        message: getApiErrorMessage(err, t, "listingDeleteError"),
+      });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="animate-spin text-[#dc2626]" size={36} />
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
+  return (
+    <div
+      className="min-h-screen bg-[#f8fafc] px-4 py-8 md:px-8"
+      dir={direction}
+    >
+      <div className="mx-auto max-w-6xl">
+        <ProfileHeader
+          isArabic={isArabic}
+          isEditingProfile={isEditingProfile}
+          onEditStart={() => setIsEditingProfile(true)}
+        />
+
+        <ProfileAlert alert={alert} setAlert={setAlert} isArabic={isArabic} />
+
+        <ProfileSummary
+          user={user}
+          listings={listings}
+          isArabic={isArabic}
+          isEditingProfile={isEditingProfile}
+          profileData={profileData}
+          setProfileData={setProfileData}
+          handleProfileSave={handleProfileSave}
+          isSavingProfile={isSavingProfile}
+          setIsEditingProfile={setIsEditingProfile}
+        />
+
+        <VerificationSection user={user} />
+
+        <ListingsSection
+          listings={listings}
+          listingsLoading={listingsLoading}
+          isArabic={isArabic}
+          actionLoading={actionLoading}
+          onEdit={(listing) => {
+            setEditError("");
+            setEditingListing(listing);
+          }}
+          onDelete={handleListingDelete}
+          onClose={(listing) => setClosingListing(listing)}
+          onPay={handleListingPay}
+        />
+
+        {closingListing && (
+          <ClosureConfirmDialog
+            listing={closingListing}
+            loading={actionLoading}
+            onYes={handleListingCloseYes}
+            onNo={handleListingCloseNo}
+            onCancel={handleCloseDialog}
+          />
+        )}
+
+        {editingListing && (
+          <ListingEditModal
+            listing={editingListing}
+            categories={categories}
+            isArabic={isArabic}
+            loading={actionLoading}
+            error={editError}
+            onClose={() => {
+              setEditingListing(null);
+              setEditError("");
+            }}
+            onSave={handleListingUpdate}
+          />
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Profile;
