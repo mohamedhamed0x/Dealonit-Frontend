@@ -82,7 +82,7 @@ const FinancialSummaryPanel = ({ listing, language, t }) => {
     });
     if (prepaid.paidDays !== undefined || prepaid.freeDays !== undefined) {
       rows.push({
-        label: t("pricingPrepaidDuration"),
+        label: t("adminPrepaidDurationLabel"),
         value: `${prepaid.paidDays ?? 90} + ${prepaid.freeDays ?? 10} = ${prepaid.totalDays ?? 100}`,
       });
     }
@@ -702,7 +702,7 @@ const Admin = () => {
                             <img
                               src={imageSource}
                               alt={listing.title}
-                              className="w-full h-full object-cover"
+                              className="h-full w-full object-contain object-center"
                               onError={(e) => {
                                 e.target.src =
                                   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%23cbd5e1'%3E%3Crect width='100' height='100' fill='%23f1f5f9'/%3E%3C/svg%3E";
@@ -903,7 +903,7 @@ const Admin = () => {
                       src={imageSource}
                       alt={listing.title}
                       onClick={() => setSelectedListing(listing)}
-                      className="w-20 h-20 rounded-xl object-cover bg-slate-100 flex-shrink-0 cursor-pointer"
+                      className="h-20 w-20 flex-shrink-0 cursor-pointer rounded-xl bg-slate-100 object-contain object-center"
                     />
                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                       <div>
@@ -1034,7 +1034,7 @@ const Admin = () => {
                 <img
                   src={resolveImageUrl(selectedListing.images?.[0])}
                   alt={selectedListing.title}
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-contain object-center"
                 />
               </div>
 

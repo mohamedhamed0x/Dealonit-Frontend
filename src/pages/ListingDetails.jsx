@@ -249,6 +249,7 @@ import {
   formatPricingDate,
   getPricingModelLabelKey,
 } from "../utils/pricing";
+import { isListingOwner } from "../utils/listingOwnership";
 
 const ListingDetails = () => {
   const { id } = useParams();
@@ -333,6 +334,9 @@ const ListingDetails = () => {
   const markImageFailed = (image) =>
     setFailedImages((prev) => ({ ...prev, [image]: true }));
 
+  const ownerViewingListing =
+    isListingOwner(listing, user) &&
+    (!listing._id || String(listing._id) === String(id));
   const openViewer = () => {
     if (!currentImageUrl || currentImageFailed) return;
     setZoom(1);
@@ -360,7 +364,7 @@ const ListingDetails = () => {
                 >
                   <img
                     src={currentImageUrl}
-                    className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="max-w-full max-h-full w-auto h-auto object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
                     alt={listing.title || ""}
                     onError={() => markImageFailed(currentImage)}
                   />
@@ -446,7 +450,7 @@ const ListingDetails = () => {
                     {thumbUrl && !thumbFailed ? (
                       <img
                         src={thumbUrl}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-contain object-center"
                         alt=""
                         onError={() => markImageFailed(img)}
                       />
@@ -480,7 +484,7 @@ const ListingDetails = () => {
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
               {listing.title}
             </h1>
-            {listing.pricingModel && (
+            {ownerViewingListing && listing.pricingModel && (
               <div className="mb-5 rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-xs font-semibold text-slate-600">
                 <p className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-500">
@@ -636,7 +640,7 @@ const ListingDetails = () => {
             <img
               src={currentImageUrl}
               alt={listing.title || ""}
-              className="max-w-full max-h-full object-contain rounded-lg shadow-2xl transition-transform duration-200"
+              className="max-w-full max-h-full object-contain object-center rounded-lg shadow-2xl transition-transform duration-200"
               style={{
                 transform: `scale(${zoom})`,
                 transformOrigin: "center center",

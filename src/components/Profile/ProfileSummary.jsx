@@ -15,7 +15,7 @@ const ProfileSummary = ({
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:p-6">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-xl font-black text-[#dc2626]">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-red-50 text-xl font-black text-[#dc2626] select-none">
           {user.name?.charAt(0).toUpperCase() || <UserRound />}
         </div>
         <div>

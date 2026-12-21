@@ -144,7 +144,7 @@ const ListingCard = ({
             src={imageSrc}
             alt={listing.title}
             onError={() => setImageError(true)}
-            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="h-full w-full object-contain object-center"
             loading="lazy"
           />
 
@@ -240,12 +240,12 @@ const ListingCard = ({
             <div className="flex items-center justify-between text-xs text-slate-500">
               {/* بيانات البائع */}
               <div className="flex items-center gap-1.5 min-w-0">
-                <div className="w-5 h-5 rounded-full bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0 text-red-600">
+                <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-red-100 bg-red-50 text-red-600">
                   {listing.userId?.avatar ? (
                     <img
                       src={listing.userId.avatar}
                       alt={listing.userId?.name}
-                      className="w-full h-full rounded-full object-cover"
+                      className="block h-full w-full rounded-full object-cover object-center"
                     />
                   ) : (
                     <User size={12} />
@@ -302,12 +302,12 @@ const ListingCard = ({
       />
 
       {/* حاوية الصورة */}
-      <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-40 flex-shrink-0 relative overflow-hidden rounded-xl bg-slate-100">
+      <div className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-36 sm:w-36 md:h-40 md:w-44">
         <img
           src={imageSrc}
           alt={listing.title}
           onError={() => setImageError(true)}
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className="h-full w-full object-contain object-center"
           loading="lazy"
         />
 
@@ -409,12 +409,12 @@ const ListingCard = ({
           <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
             {/* هوية المعلن وتوثيقه */}
             <div className="flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100/80 px-2 py-1 rounded-lg transition-colors">
-              <div className="w-4 h-4 rounded-full bg-red-100 flex items-center justify-center text-red-600 flex-shrink-0">
+              <div className="flex h-4 w-4 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-100 text-red-600">
                 {listing.userId?.avatar ? (
                   <img
                     src={listing.userId.avatar}
                     alt={listing.userId?.name}
-                    className="w-full h-full rounded-full object-cover"
+                    className="block h-full w-full rounded-full object-cover object-center"
                   />
                 ) : (
                   <User size={10} />

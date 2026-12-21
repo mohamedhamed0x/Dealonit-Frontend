@@ -331,19 +331,19 @@ const translations = {
     pricingModelPrepaid: "دفع مسبق",
     pricingModelPostSale: "عمولة بعد البيع (الأمانة)",
     pricingChooseHint:
-      "اختر أحد الخيارين بوضوح؛ لا يمكن تغيير خيار التسعير بعد نشر الإعلان أو الدفع.",
+      "اختر طريقة احتساب رسوم إعلانك بعناية. لا يمكن تغيير اختيارك بعد نشر الإعلان أو إتمام الدفع.",
     pricingPrepaidTitle: "الدفع المسبق",
     pricingPrepaidSummary:
-      "ادفع 115 ر.س الآن (100 ر.س رسوم إعلان + 15 ر.س ضريبة قيمة مضافة 15%)",
+      "ادفع 115 ر.س الآن (100 ر.س رسوم إعلان + 15 ر.س ضريبة قيمة مضافة 15%).",
     pricingPrepaidBase: "الرسوم الأساسية",
     pricingPrepaidVat: "ضريبة القيمة المضافة (15%)",
     pricingPrepaidTotal: "الإجمالي المطلوب دفعه الآن",
     pricingPrepaidDuration:
-      "90 يومًا مدفوعًا + 10 أيام مجانية = 100 يوم نشط",
+      "مدة الإعلان: 90 يومًا مدفوعًا + 10 أيام مجانية = 100 يوم نشط",
     pricingPrepaidNoCommission:
       "لا توجد عمولة إضافية عند إغلاق الإعلان أو بيعه.",
     pricingPrepaidUnpublishedHint:
-      "لا يُنشر الإعلان إلا بعد تأكيد الدفع من الخادم عبر MyFatoorah. يبدأ العدّ من وقت التفعيل الموثق، وليس من وقت الإنشاء.",
+      "لا يُنشر الإعلان إلا بعد تأكد الدفع. يبدأ العدّ من وقت إنشاء الإعلان.",
     pricingPrepaidPayNow: "إتمام دفع الإعلان المسبق",
     pricingPrepaidPendingBadge: "بانتظار دفع الإعلان",
     pricingPrepaidActiveBadge: "منشور — دفع مسبق",
@@ -359,9 +359,9 @@ const translations = {
     pricingPostSaleSummary:
       "لا يوجد دفع مقدم. يُنشر الإعلان مباشرة، وعند البيع تُحتسب عمولة 1% فقط على سعر البيع الفعلي الذي يدخله البائع.",
     pricingPostSaleAmanahNote:
-      "الأمانة: أنت تعلن سعر البيع الفعلي، وتُحسب العمولة من الخادم على ذلك السعر فقط، ولا تُستخدم قيمة السعر المعلن في الإعلان.",
+      "الأمانة: عند إتمام البيع، أدخل سعر البيع الفعلي والصحيح بأمانة، وستُحتسب عمولة 1% بناءً على هذا السعر، مع بقاء السعر الأصلي المعروض في الإعلان دون تغيير.",
     pricingPostSaleAckLabel:
-      "أقرّ بشروط الأمانة: سأعلن سعر البيع الفعلي بدقة، وتُحتسب عمولة 1% تلقائيًا عند البيع.",
+      "أقرّ بشروط الأمانة، وأتعهد بإدخال سعر البيع الفعلي والصحيح عند إتمام البيع، وأوافق على احتساب عمولة 1% بناءً على هذا السعر.",
     pricingPostSaleAckRequired:
       "يجب الإقرار بشروط الأمانة قبل اختيار خيار العمولة بعد البيع.",
     pricingPostSaleZeroUpfront: "0 ر.س الآن",
@@ -430,6 +430,7 @@ const translations = {
     adminLifecycleTitle: "دورة حياة الإعلان",
     adminCreatedAt: "تاريخ الإنشاء",
     adminPaidAt: "تاريخ الدفع",
+    adminPrepaidDurationLabel: "مدة الإعلان",
     pricingCompletePayment: "إكمال دفع الإعلان",
     pricingPaymentPendingTitle: "بانتظار التحقق من الدفع",
     pricingDetailsTitle: "خيار التسعير",
@@ -789,19 +790,19 @@ const translations = {
     pricingModelPrepaid: "Prepaid",
     pricingModelPostSale: "Post-sale commission (Amanah)",
     pricingChooseHint:
-      "Choose one option explicitly; the pricing option cannot be changed after publication or payment.",
+      "Choose carefully how your listing fee is calculated. You cannot change your choice after publishing the listing or completing payment.",
     pricingPrepaidTitle: "Prepaid",
     pricingPrepaidSummary:
-      "Pay SAR 115 now (SAR 100 listing fee + SAR 15 VAT at 15%)",
+      "Pay SAR 115 now (SAR 100 listing fee + SAR 15 VAT at 15%).",
     pricingPrepaidBase: "Base fee",
     pricingPrepaidVat: "VAT (15%)",
     pricingPrepaidTotal: "Total due now",
     pricingPrepaidDuration:
-      "90 paid days + 10 free days = 100 active days",
+      "Listing duration: 90 paid days + 10 free days = 100 active days",
     pricingPrepaidNoCommission:
       "No extra closing commission when the listing is sold or closed.",
     pricingPrepaidUnpublishedHint:
-      "The listing is published only after the backend verifies payment via MyFatoorah. The period starts from the backend-verified activation time, not creation time.",
+      "The listing is published only after payment confirmation. The countdown starts from the time the listing is created.",
     pricingPrepaidPayNow: "Pay for prepaid listing",
     pricingPrepaidPendingBadge: "Prepaid payment pending",
     pricingPrepaidActiveBadge: "Published — prepaid",
@@ -817,9 +818,9 @@ const translations = {
     pricingPostSaleSummary:
       "No upfront payment. The listing is published immediately, and when sold a 1% commission is calculated only on the actual selling price entered by the seller.",
     pricingPostSaleAmanahNote:
-      "Amanah (trust): you declare the actual selling price, the backend calculates the commission on that price only, and the advertised price is never used.",
+      "Amanah (trust): when the sale is completed, enter the actual and correct selling price honestly. A 1% commission is calculated based on that price, while the original price displayed in the listing remains unchanged.",
     pricingPostSaleAckLabel:
-      "I acknowledge the Amanah terms: I will declare the actual selling price accurately, and a 1% commission applies automatically when sold.",
+      "I acknowledge the Amanah terms, pledge to enter the actual and correct selling price upon completing the sale, and agree to calculate a 1% commission based on that price.",
     pricingPostSaleAckRequired:
       "You must acknowledge the Amanah terms before selecting the post-sale commission option.",
     pricingPostSaleZeroUpfront: "SAR 0 now",
@@ -889,6 +890,7 @@ const translations = {
     adminLifecycleTitle: "Listing lifecycle",
     adminCreatedAt: "Created at",
     adminPaidAt: "Paid at",
+    adminPrepaidDurationLabel: "Listing duration",
     pricingCompletePayment: "Complete listing payment",
     pricingPaymentPendingTitle: "Awaiting payment verification",
     pricingDetailsTitle: "Pricing option",

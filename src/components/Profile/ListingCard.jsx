@@ -89,10 +89,10 @@ const ListingCard = ({
           <img
             src={getImageUrl(listing.images[0])}
             alt={listing.title}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain object-center"
             onError={(e) => {
               e.currentTarget.src =
-                "https://placehold.co/600x400?text=No+Image";
+                "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300' fill='%23f1f5f9'%3E%3Crect width='400' height='300' fill='%23f1f5f9'/%3E%3Cpath d='M170 130a20 20 0 1040 0 20 20 0 00-40 0zm-30 60l25-33 20 25 35-46 40 54H140z' fill='%23cbd5e1'/%3E%3C/svg%3E";
             }}
           />
         ) : (

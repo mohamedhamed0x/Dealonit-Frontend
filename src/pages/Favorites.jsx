@@ -113,11 +113,11 @@ const Favorites = () => {
               >
                 <div className="flex gap-4">
                   {/* Image Container */}
-                  <div className="relative w-28 h-28 md:w-32 md:h-32 flex-shrink-0">
+                  <div className="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl bg-gray-100 md:h-32 md:w-32">
                     <img
                       src={resolveImageUrl(listing.images?.[0])}
                       alt={listing.title}
-                      className="w-full h-full object-cover rounded-2xl bg-gray-100"
+                      className="h-full w-full rounded-2xl object-contain object-center"
                     />
                     <div className="absolute top-2 right-2 md:hidden">
                       {/* تـاغ السعر للموبايل - أحمر */}

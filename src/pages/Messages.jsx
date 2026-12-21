@@ -134,7 +134,7 @@ const Messages = () => {
             >
               {/* Avatar Section */}
               <div
-                className={`w-14 h-14 rounded-2xl ${getAvatarColor(
+                className={`w-14 h-14 shrink-0 overflow-hidden select-none rounded-2xl ${getAvatarColor(
                   thread.partnerId,
                 )} flex items-center justify-center text-white text-xl font-black shadow-lg shadow-gray-200 group-hover:rotate-3 transition-transform`}
               >

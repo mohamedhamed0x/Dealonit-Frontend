@@ -413,7 +413,7 @@ const Layout = ({ children }) => {
   const UserProfileCard = () => (
     <div className="w-72 bg-white rounded-2xl shadow-xl border border-slate-100 p-4 space-y-3">
       <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-        <div className="w-10 h-10 rounded-xl bg-[#dc2626] text-white flex items-center justify-center font-bold text-sm shrink-0">
+        <div className="h-10 w-10 shrink-0 select-none items-center justify-center overflow-hidden rounded-xl bg-[#dc2626] font-bold text-sm text-white flex">
           {user?.name?.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
@@ -531,7 +531,7 @@ const Layout = ({ children }) => {
                 onClick={() => setIsSidebarProfileOpen(!isSidebarProfileOpen)}
                 className="flex items-center gap-2.5 min-w-0 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 cursor-pointer transition-colors"
               >
-                <div className="w-8 h-8 rounded-lg bg-[#dc2626] text-white flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                <div className="h-8 w-8 shrink-0 select-none items-center justify-center overflow-hidden rounded-lg bg-[#dc2626] font-bold text-xs text-white flex">
                   {user.name?.charAt(0).toUpperCase()}
                 </div>
                 <div className="truncate text-xs font-semibold text-slate-700 flex-1">
@@ -598,7 +598,7 @@ const Layout = ({ children }) => {
                 <div
                   onClick={() => setIsHeaderProfileOpen(!isHeaderProfileOpen)}
                   title={user.name}
-                  className="w-9 h-9 bg-red-50 border border-red-100 text-[#dc2626] rounded-xl flex items-center justify-center font-bold text-sm shadow-sm select-none cursor-pointer hover:bg-red-100 transition-colors"
+                  className="h-9 w-9 select-none cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-red-100 bg-red-50 text-sm font-bold text-[#dc2626] shadow-sm transition-colors hover:bg-red-100 flex"
                 >
                   {user.name?.charAt(0).toUpperCase()}
                 </div>

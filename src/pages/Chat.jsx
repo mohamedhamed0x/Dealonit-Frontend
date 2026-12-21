@@ -352,7 +352,7 @@ const Chat = () => {
     >
       {/* هيدر بسيط داخل الشات يوضح الشخص */}
       <div className="px-4 py-2 border-b bg-gray-50/50 flex items-center gap-3">
-        <div className="w-8 h-8 bg-red-100 text-[#dc2626] rounded-full flex items-center justify-center">
+        <div className="h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-100 text-[#dc2626] select-none flex">
           <User size={16} />
         </div>
         <div>
