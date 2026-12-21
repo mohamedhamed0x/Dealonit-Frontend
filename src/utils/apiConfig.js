@@ -24,9 +24,22 @@ export const normalizeApiBaseUrl = (value, fallback = DEFAULT_API_BASE_URL) => {
   return normalized;
 };
 
-export const getApiBaseUrl = () => {
-  const configured = import.meta.env?.VITE_API_BASE_URL;
-  return normalizeApiBaseUrl(configured);
+export const getApiBaseUrl = (env) => {
+  const configured =
+    env !== undefined
+      ? env?.VITE_API_BASE_URL
+      : import.meta.env?.VITE_API_BASE_URL;
+  const isProduction =
+    env !== undefined ? env?.PROD === true : import.meta.env?.PROD === true;
+  const normalizedValue = String(configured ?? "").trim();
+
+  if (!normalizedValue && isProduction) {
+    throw new Error(
+      'VITE_API_BASE_URL is required in production. Set VITE_API_BASE_URL to your backend API base URL (for example "https://api.dealonit.com/api").',
+    );
+  }
+
+  return normalizeApiBaseUrl(normalizedValue);
 };
 
 const getBrowserOrigin = () => {
