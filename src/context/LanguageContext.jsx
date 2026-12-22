@@ -29,8 +29,13 @@ const translations = {
     listingSale: "للبيع",
     listingRent: "للإيجار",
     condition: "حالة السلعة",
+    petCondition: "حالة التدريب",
     newCondition: "جديد",
     usedCondition: "مستعمل",
+    trainedCondition: "مدرب",
+    untrainedCondition: "غير مدرب",
+    chooseCondition: "اختر الحالة",
+    conditionRequired: "يرجى اختيار الحالة",
     description: "وصف دقيق",
     descriptionPlaceholder:
       "اكتب مواصفات السلعة، العيوب إن وجدت، وطريقة التواصل...",
@@ -109,7 +114,7 @@ const translations = {
     termsOfUse: "شروط الاستخدام",
     termsAgreementMiddle: "و",
     privacyPolicy: "سياسة الخصوصية",
-    termsAgreementSuffix: "الخاصة بمنصة Deal On It.",
+    termsAgreementSuffix: "الخاصة بمنصة DealOnIt.",
     accountCreated: "تم إنشاء الحساب بنجاح، يمكنك الآن تسجيل الدخول.",
     genericError: "حدث خطأ ما",
     "errors.network": "تعذر الاتصال بالخادم. تحقق من اتصالك.",
@@ -343,7 +348,7 @@ const translations = {
     pricingPrepaidNoCommission:
       "لا توجد عمولة إضافية عند إغلاق الإعلان أو بيعه.",
     pricingPrepaidUnpublishedHint:
-      "لا يُنشر الإعلان إلا بعد تأكد الدفع. يبدأ العدّ من وقت إنشاء الإعلان.",
+      "لا يُنشر الإعلان إلا بعد تأكيد الدفع. تبدأ مدة الإعلان من وقت تفعيل الإعلان بعد تأكيد الدفع.",
     pricingPrepaidPayNow: "إتمام دفع الإعلان المسبق",
     pricingPrepaidPendingBadge: "بانتظار دفع الإعلان",
     pricingPrepaidActiveBadge: "منشور — دفع مسبق",
@@ -476,8 +481,13 @@ const translations = {
     listingSale: "For sale",
     listingRent: "For rent",
     condition: "Item condition",
+    petCondition: "Training status",
     newCondition: "New",
     usedCondition: "Used",
+    trainedCondition: "Trained",
+    untrainedCondition: "Untrained",
+    chooseCondition: "Choose condition",
+    conditionRequired: "Please select a condition",
     description: "Description",
     descriptionPlaceholder:
       "Describe the item, any defects, and how to contact you...",
@@ -557,7 +567,7 @@ const translations = {
     termsOfUse: "Terms of Use",
     termsAgreementMiddle: "and",
     privacyPolicy: "Privacy Policy",
-    termsAgreementSuffix: "of the Deal On It platform.",
+    termsAgreementSuffix: "of the DealOnIt platform.",
     accountCreated: "Account created successfully. You can now log in.",
     genericError: "Something went wrong",
     "errors.network": "Could not reach the server. Check your connection.",
@@ -802,7 +812,7 @@ const translations = {
     pricingPrepaidNoCommission:
       "No extra closing commission when the listing is sold or closed.",
     pricingPrepaidUnpublishedHint:
-      "The listing is published only after payment confirmation. The countdown starts from the time the listing is created.",
+      "The listing is published only after payment confirmation. Its duration starts when the listing is activated following payment confirmation.",
     pricingPrepaidPayNow: "Pay for prepaid listing",
     pricingPrepaidPendingBadge: "Prepaid payment pending",
     pricingPrepaidActiveBadge: "Published — prepaid",

@@ -79,7 +79,7 @@ const OtpVerification = ({
   return (
     <div className="text-start">
       <div className="text-center mb-4 sm:mb-6">
-        <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-red-50 text-[#c4423c] flex items-center justify-center">
+        <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-red-50 text-[#dc2626] flex items-center justify-center">
           <MailCheck size={28} />
         </div>
         <h2 className="text-lg sm:text-xl font-bold text-[#2d3436] mb-2">
@@ -115,14 +115,14 @@ const OtpVerification = ({
             placeholder="000000"
             dir="ltr"
             required
-            className="w-full min-w-0 bg-white border-2 border-gray-100 rounded-[12px] py-3.5 px-4 text-center text-2xl font-bold tracking-[0.5em] text-[#2d3436] focus:border-[#c4423c] outline-none transition-all"
+            className="w-full min-w-0 bg-white border-2 border-gray-100 rounded-[12px] py-3.5 px-4 text-center text-2xl font-bold tracking-[0.5em] text-[#2d3436] focus:border-[#dc2626] outline-none transition-all"
           />
         </div>
 
         {error && (
           <p
             role="alert"
-            className="text-[#c4423c] text-xs font-bold break-words flex items-start gap-1.5"
+            className="text-[#dc2626] text-xs font-bold break-words flex items-start gap-1.5"
           >
             <AlertCircle size={15} className="shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -141,7 +141,7 @@ const OtpVerification = ({
         <button
           type="submit"
           disabled={verifying}
-          className="w-full bg-[#c4423c] hover:bg-[#9e332e] text-white font-bold py-3.5 rounded-[12px] text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-100 disabled:opacity-70 touch-manipulation"
+          className="w-full bg-[#dc2626] hover:bg-[#b91c1c] text-white font-bold py-3.5 rounded-[12px] text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-100 disabled:opacity-70 touch-manipulation"
         >
           {verifying ? (
             <>
@@ -157,7 +157,7 @@ const OtpVerification = ({
           type="button"
           onClick={handleResend}
           disabled={cooldown > 0 || resending}
-          className="w-full border-2 border-gray-100 hover:border-[#c4423c]/40 text-[#c4423c] font-bold py-3 rounded-[12px] text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
+          className="w-full border-2 border-gray-100 hover:border-[#dc2626]/40 text-[#dc2626] font-bold py-3 rounded-[12px] text-xs sm:text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
         >
           {resending ? (
             <Loader2 size={16} className="animate-spin" />
@@ -178,7 +178,7 @@ const OtpVerification = ({
         <button
           type="button"
           onClick={onBack}
-          className="mt-4 w-full inline-flex items-center justify-center gap-2 text-xs font-bold text-gray-500 hover:text-[#c4423c] transition-colors"
+          className="mt-4 w-full inline-flex items-center justify-center gap-2 text-xs font-bold text-gray-500 hover:text-[#dc2626] transition-colors"
         >
           <ArrowLeft size={15} className={direction === "rtl" ? "rotate-180" : ""} />
           <span>{t("backToLogin")}</span>

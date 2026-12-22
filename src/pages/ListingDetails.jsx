@@ -241,6 +241,7 @@ import { getCategoryName } from "../utils/category";
 import { resolveImageUrl } from "../utils/imageUrl";
 import { getApiErrorMessage } from "../utils/apiError";
 import { getAnimalTypeLabel } from "../constants/petAttributes";
+import { getConditionLabelKey } from "../constants/listingConditions";
 import { getListingLocationLabel } from "../constants/saudiCities";
 import { formatCoordinates } from "../utils/locationDetails";
 import {
@@ -256,6 +257,7 @@ const ListingDetails = () => {
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
   const { direction, language, t } = useLanguage();
+  const viewerId = user?._id || user?.id || null;
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
@@ -265,14 +267,34 @@ const ListingDetails = () => {
   const [failedImages, setFailedImages] = useState({});
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-    api.get(`/listings/${id}`).then((res) => {
-      setListing(res.data.data);
+    let active = true;
+    const loadListing = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      window.scrollTo(0, 0);
+      setLoading(true);
+      setListing(null);
       setActiveImage(0);
       setFailedImages({});
-      setLoading(false);
-    });
-  }, [id]);
+      setIsViewerOpen(false);
+      setZoom(1);
+      setIsFavorite(false);
+      try {
+        const res = await api.get(`/listings/${id}`);
+        if (!active) return;
+        setListing(res.data?.data || null);
+      } catch {
+        if (!active) return;
+        setListing(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadListing();
+    return () => {
+      active = false;
+    };
+  }, [id, viewerId]);
 
   useEffect(() => {
     if (!isViewerOpen) return undefined;
@@ -284,8 +306,11 @@ const ListingDetails = () => {
   }, [isViewerOpen]);
 
   useEffect(() => {
-    if (user && listing)
+    if (user && listing) {
       setIsFavorite((user.favorites || []).includes(listing._id));
+    } else {
+      setIsFavorite(false);
+    }
   }, [user, listing]);
 
   const handleFavorite = async () => {
@@ -315,12 +340,33 @@ const ListingDetails = () => {
     );
   };
 
-  if (loading || !listing)
+  const listingIsStale =
+    Boolean(listing?._id) && String(listing._id) !== String(id);
+
+  if (loading || listingIsStale)
     return (
       <div className="flex justify-center py-20">
         <CircularProgress sx={{ color: "#dc2626" }} />
       </div>
     );
+
+  if (!listing) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
+        <ImageOff size={40} className="text-slate-300" />
+        <p className="text-sm font-bold text-slate-600">
+          {t("listingFetchError")}
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate("/listings")}
+          className="rounded-xl bg-[#dc2626] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-red-700"
+        >
+          {t("browseListings")}
+        </button>
+      </div>
+    );
+  }
 
   const images = (Array.isArray(listing.images) ? listing.images : []).filter(
     Boolean,
@@ -560,10 +606,27 @@ const ListingDetails = () => {
                 )}
               </div>
             )}
-            {listing.animalType && (
-              <div className="mb-6 inline-flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2 text-xs font-bold text-[#dc2626]">
-                <span>{t("animalType")}:</span>
-                <span>{getAnimalTypeLabel(listing.animalType, language)}</span>
+            {(listing.animalType || listing.condition) && (
+              <div className="mb-6 flex flex-wrap items-center gap-2">
+                {listing.animalType && (
+                  <div className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2 text-xs font-bold text-[#dc2626]">
+                    <span>{t("animalType")}:</span>
+                    <span>
+                      {getAnimalTypeLabel(listing.animalType, language)}
+                    </span>
+                  </div>
+                )}
+                {listing.condition && (
+                  <div className="inline-flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2 text-xs font-bold text-[#dc2626]">
+                    <span>
+                      {t(listing.animalType ? "petCondition" : "condition")}:
+                    </span>
+                    <span>
+                      {t(getConditionLabelKey(listing.condition)) ||
+                        listing.condition}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
             <div className="h-[1px] bg-gray-100 w-full mb-6"></div>

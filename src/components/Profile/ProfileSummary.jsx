@@ -18,8 +18,8 @@ const ProfileSummary = ({
         <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-red-50 text-xl font-black text-[#dc2626] select-none">
           {user.name?.charAt(0).toUpperCase() || <UserRound />}
         </div>
-        <div>
-          <h2 className="text-lg font-black text-slate-900">{user.name}</h2>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-lg font-black text-slate-900">{user.name}</h2>
           <p className="text-xs font-semibold text-slate-400">
             {user.role === "admin"
               ? isArabic

@@ -6,6 +6,7 @@ import {
   getConversationThreads,
   syncStoredMessages,
 } from "../utils/messageStore";
+import { getPartnerDisplayName } from "../utils/chatParticipants";
 import {
   MessageCircle,
   Search,
@@ -56,9 +57,10 @@ const Messages = () => {
   const formattedThreads = useMemo(() => {
     return threads.map((thread) => ({
       ...thread,
+      displayName: getPartnerDisplayName(thread, t("user")),
       lastMessage: thread.messages[thread.messages.length - 1],
     }));
-  }, [threads]);
+  }, [threads, t]);
 
   const getAvatarColor = (id = "") => {
     const colors = [
@@ -129,7 +131,11 @@ const Messages = () => {
           formattedThreads.map((thread) => (
             <div
               key={thread.partnerId}
-              onClick={() => navigate(`/chat?user=${thread.partnerId}`)}
+              onClick={() => {
+                const query = new URLSearchParams({ user: thread.partnerId });
+                if (thread.partnerName) query.set("name", thread.partnerName);
+                navigate(`/chat?${query.toString()}`);
+              }}
               className="group relative bg-white hover:bg-red-50/40 p-4 rounded-3xl transition-all duration-300 cursor-pointer flex items-center gap-4 border border-transparent hover:border-red-100 shadow-sm hover:shadow-md"
             >
               {/* Avatar Section */}
@@ -138,16 +144,16 @@ const Messages = () => {
                   thread.partnerId,
                 )} flex items-center justify-center text-white text-xl font-black shadow-lg shadow-gray-200 group-hover:rotate-3 transition-transform`}
               >
-                {thread.partnerId
-                  ? thread.partnerId.charAt(0).toUpperCase()
-                  : "?"}
+                {(thread.partnerName || thread.partnerId || "?")
+                  .charAt(0)
+                  .toUpperCase()}
               </div>
 
               {/* Content Section */}
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-center mb-1">
                   <h3 className="font-bold text-gray-900 text-sm md:text-base truncate">
-                    {t("user")} #{thread.partnerId?.slice(-6)}
+                    {thread.displayName}
                   </h3>
                   <span className="text-[10px] font-black text-gray-400">
                     {formatTime(thread.lastMessage?.createdAt)}

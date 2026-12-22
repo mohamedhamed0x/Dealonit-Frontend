@@ -49,8 +49,8 @@ const AuthPage = () => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     let particlesArray = [];
-    const BRAND_RED = "#C4423C";
-    const BRAND_RED_RGB = "196, 66, 60";
+    const BRAND_RED = "#dc2626";
+    const BRAND_RED_RGB = "220, 38, 38";
 
     const setCanvasSize = () => {
       canvas.width = window.innerWidth;
@@ -254,12 +254,12 @@ const AuthPage = () => {
         <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
           <img
             src="/logo.png"
-            alt="Deal On It"
+            alt="DealOnIt"
             className="h-10 sm:h-12 md:h-16 w-auto max-w-[58%] sm:max-w-[65%] object-contain bg-white/90 rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm"
           />
           <Link
             to="/listings"
-            className="inline-flex items-center gap-1 sm:gap-1.5 bg-white/90 hover:bg-white text-[#c4423c] font-bold text-[11px] sm:text-xs md:text-sm px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm border border-white/60 transition-colors shrink-0"
+            className="inline-flex items-center gap-1 sm:gap-1.5 bg-white/90 hover:bg-white text-[#dc2626] font-bold text-[11px] sm:text-xs md:text-sm px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm border border-white/60 transition-colors shrink-0"
           >
             <Home size={16} />
             <span>{t("home")}</span>
@@ -278,20 +278,20 @@ const AuthPage = () => {
           {/* أيقونة البراند */}
           <motion.div
             whileHover={{ rotate: 0, scale: 1.1 }}
-            className="w-14 h-14 sm:w-[70px] sm:h-[70px] bg-[#c4423c] text-white rounded-[16px] sm:rounded-[18px] flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-lg shadow-red-200 -rotate-12 transition-transform"
+            className="w-14 h-14 sm:w-[70px] sm:h-[70px] bg-[#dc2626] text-white rounded-[16px] sm:rounded-[18px] flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-lg shadow-red-200 -rotate-12 transition-transform"
           >
             <Unlock size={28} className="sm:hidden" />
             <Unlock size={32} className="hidden sm:block" />
           </motion.div>
 
           {/* زر التبديل الاحترافي */}
-          <div className="relative flex bg-[#c4423c]/10 p-1 rounded-full mb-5 sm:mb-8 h-[46px] sm:h-[50px] items-center">
+          <div className="relative flex bg-[#dc2626]/10 p-1 rounded-full mb-5 sm:mb-8 h-[46px] sm:h-[50px] items-center">
             <motion.div
               animate={{
                 x: isLogin ? 0 : direction === "rtl" ? "-100%" : "100%",
               }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="absolute top-1 bottom-1 start-1 w-[calc(50%-4px)] bg-[#c4423c] rounded-full shadow-lg"
+              className="absolute top-1 bottom-1 start-1 w-[calc(50%-4px)] bg-[#dc2626] rounded-full shadow-lg"
             />
             <button
               type="button"
@@ -299,7 +299,7 @@ const AuthPage = () => {
                 setIsLogin(true);
                 setError("");
               }}
-              className={`relative z-10 flex-1 text-xs sm:text-[14.5px] font-bold transition-colors py-2.5 ${isLogin ? "text-white" : "text-[#c4423c]"}`}
+              className={`relative z-10 flex-1 text-xs sm:text-[14.5px] font-bold transition-colors py-2.5 ${isLogin ? "text-white" : "text-[#dc2626]"}`}
             >
               {t("loginTab")}
             </button>
@@ -309,7 +309,7 @@ const AuthPage = () => {
                 setIsLogin(false);
                 setError("");
               }}
-              className={`relative z-10 flex-1 text-xs sm:text-[14.5px] font-bold transition-colors py-2.5 ${!isLogin ? "text-white" : "text-[#c4423c]"}`}
+              className={`relative z-10 flex-1 text-xs sm:text-[14.5px] font-bold transition-colors py-2.5 ${!isLogin ? "text-white" : "text-[#dc2626]"}`}
             >
               {t("registerTab")}
             </button>
@@ -344,7 +344,7 @@ const AuthPage = () => {
                       autoComplete="name"
                       placeholder={t("fullName")}
                       required
-                      className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#c4423c] outline-none transition-all"
+                      className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#dc2626] outline-none transition-all"
                       onChange={handleChange}
                     />
                   </div>
@@ -361,7 +361,7 @@ const AuthPage = () => {
                     autoComplete="email"
                     placeholder={t("email")}
                     required
-                    className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#c4423c] outline-none transition-all"
+                    className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#dc2626] outline-none transition-all"
                     onChange={handleChange}
                   />
                 </div>
@@ -381,7 +381,7 @@ const AuthPage = () => {
                       pattern="05[0-9]{8}"
                       placeholder={t("phonePlaceholder")}
                       required
-                      className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#c4423c] outline-none transition-all"
+                      className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#dc2626] outline-none transition-all"
                       onChange={handleChange}
                     />
                   </div>
@@ -391,7 +391,7 @@ const AuthPage = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute start-3.5 sm:start-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#c4423c] z-20 p-1"
+                    className="absolute start-3.5 sm:start-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#dc2626] z-20 p-1"
                     aria-label={t("password")}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -402,7 +402,7 @@ const AuthPage = () => {
                     autoComplete={isLogin ? "current-password" : "new-password"}
                     placeholder={t("password")}
                     required
-                    className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#c4423c] outline-none transition-all"
+                    className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#dc2626] outline-none transition-all"
                     onChange={handleChange}
                   />
                 </div>
@@ -419,7 +419,7 @@ const AuthPage = () => {
                       autoComplete="new-password"
                       placeholder={t("confirmPassword")}
                       required
-                      className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#c4423c] outline-none transition-all"
+                      className="w-full min-w-0 bg-white border-2 border-gray-100 ps-11 sm:ps-12 pe-4 py-3 sm:py-3.5 rounded-[12px] text-base sm:text-sm focus:border-[#dc2626] outline-none transition-all"
                       onChange={handleChange}
                     />
                   </div>
@@ -430,7 +430,7 @@ const AuthPage = () => {
             {error && (
               <p
                 role="alert"
-                className="text-[#c4423c] text-xs font-bold break-words leading-relaxed"
+                className="text-[#dc2626] text-xs font-bold break-words leading-relaxed"
               >
                 {error}
               </p>
@@ -439,7 +439,7 @@ const AuthPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#c4423c] hover:bg-[#9e332e] text-white font-bold py-3.5 sm:py-4 rounded-[12px] text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-100 relative overflow-hidden group disabled:opacity-70 touch-manipulation"
+              className="w-full bg-[#dc2626] hover:bg-[#b91c1c] text-white font-bold py-3.5 sm:py-4 rounded-[12px] text-sm sm:text-base transition-all flex items-center justify-center gap-2 shadow-lg shadow-red-100 relative overflow-hidden group disabled:opacity-70 touch-manipulation"
             >
               <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500" />
               {loading ? (
@@ -464,7 +464,7 @@ const AuthPage = () => {
               <>
                 <Link
                   to="/forgot-password"
-                  className="text-[#c4423c] font-bold hover:underline"
+                  className="text-[#dc2626] font-bold hover:underline"
                 >
                   {t("forgotPassword")}
                 </Link>
@@ -476,7 +476,7 @@ const AuthPage = () => {
                       setIsLogin(false);
                       setError("");
                     }}
-                    className="text-[#c4423c] font-bold hover:underline"
+                    className="text-[#dc2626] font-bold hover:underline"
                   >
                     {t("registerNow")}
                   </button>
@@ -491,7 +491,7 @@ const AuthPage = () => {
                     setIsLogin(true);
                     setError("");
                   }}
-                  className="text-[#c4423c] font-bold hover:underline"
+                  className="text-[#dc2626] font-bold hover:underline"
                 >
                   {t("loginNow")}
                 </button>
@@ -503,7 +503,7 @@ const AuthPage = () => {
         </div>
 
         <p className="text-center text-gray-300 text-[10px] mt-5 sm:mt-8 font-bold tracking-[1px] sm:tracking-[2px] uppercase">
-          Powered by Deal on it &copy; {new Date().getFullYear()}
+          Powered by DealOnIt &copy; {new Date().getFullYear()}
         </p>
       </motion.div>
     </div>

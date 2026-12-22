@@ -20,6 +20,10 @@ import {
   isValidPricingModel,
 } from "../utils/pricing";
 import {
+  isPricingOptionSelected,
+  isPricingSelectionKey,
+} from "../utils/pricingSelection";
+import {
   LISTING_IMAGE_ACCEPT,
   validateListingImageSelection,
 } from "../utils/listingImages";
@@ -32,6 +36,12 @@ import {
   ANIMAL_TYPE_LABEL_KEYS,
   isPetCategory,
 } from "../constants/petAttributes";
+import {
+  getConditionLabelKey,
+  getConditionOptionsForCategory,
+  getConditionValueForCategory,
+  getInitialConditionForCategory,
+} from "../constants/listingConditions";
 import {
   SAUDI_CITIES,
   getSaudiCityName,
@@ -121,14 +131,19 @@ const AddListing = () => {
     const nextIsPet = isPetCategory(nextCategory);
     setForm((prev) => {
       if (nextIsPet && !isPetSelected) {
-        return { ...prev, category: value, condition: "", animalType: "" };
+        return {
+          ...prev,
+          category: value,
+          condition: getInitialConditionForCategory(prev.condition, true),
+          animalType: "",
+        };
       }
       if (!nextIsPet && isPetSelected) {
         return {
           ...prev,
           category: value,
           animalType: "",
-          condition: prev.condition || "used",
+          condition: getInitialConditionForCategory(prev.condition, false),
         };
       }
       return { ...prev, category: value };
@@ -203,6 +218,15 @@ const AddListing = () => {
       return;
     }
 
+    const conditionValue = getConditionValueForCategory(
+      form.condition,
+      isPetSelected,
+    );
+    if (!conditionValue) {
+      setSubmitError(t("conditionRequired"));
+      return;
+    }
+
     const imageCheck = validateListingImageSelection(images);
     if (!imageCheck.valid) {
       setImageError(t(imageCheck.key));
@@ -228,9 +252,8 @@ const AddListing = () => {
       }
       if (isPetSelected) {
         data.append("animalType", form.animalType);
-      } else {
-        data.append("condition", form.condition);
       }
+      data.append("condition", conditionValue);
       data.append("listingType", form.listingType);
       data.append("description", form.description);
       data.append("pricingModel", pricingModel);
@@ -480,7 +503,11 @@ const AddListing = () => {
               {t("pricingChooseHint")}
             </p>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div
+              className="grid grid-cols-1 gap-3 md:grid-cols-2"
+              role="radiogroup"
+              aria-label={t("pricingModelLabel")}
+            >
               {[
                 {
                   model: PRICING_MODELS.PREPAID,
@@ -493,7 +520,10 @@ const AddListing = () => {
                   summary: t("pricingPostSaleSummary"),
                 },
               ].map((option) => {
-                const selected = pricingModel === option.model;
+                const selected = isPricingOptionSelected(
+                  pricingModel,
+                  option.model,
+                );
                 const isPostSale =
                   option.model === PRICING_MODELS.POST_SALE_COMMISSION;
                 const lockedByAmanah = isPostSale && !amanahAcknowledged;
@@ -501,19 +531,25 @@ const AddListing = () => {
                   <div
                     key={option.model}
                     data-pricing-model={option.model}
-                    className={`flex flex-col rounded-2xl border-2 p-4 text-start transition-all ${
+                    role="radio"
+                    aria-checked={selected}
+                    aria-disabled={lockedByAmanah}
+                    tabIndex={0}
+                    onClick={() => handleSelectPricing(option.model)}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (isPricingSelectionKey(event.key)) {
+                        event.preventDefault();
+                        handleSelectPricing(option.model);
+                      }
+                    }}
+                    className={`flex cursor-pointer flex-col rounded-2xl border-2 p-4 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-2 ${
                       selected
-                        ? "border-[#dc2626] bg-red-50/40 shadow-md shadow-red-100"
-                        : "border-gray-200 bg-gray-50"
+                        ? "border-[#dc2626] bg-red-50 shadow-md shadow-red-100 ring-2 ring-red-200"
+                        : "border-gray-200 bg-gray-50 hover:border-red-200"
                     }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => handleSelectPricing(option.model)}
-                      aria-pressed={selected}
-                      aria-disabled={lockedByAmanah}
-                      className="flex flex-col text-start"
-                    >
+                    <div className="flex flex-col text-start">
                       <span className="flex items-center justify-between gap-2">
                         <span className="text-sm font-black text-gray-900">
                           {option.title}
@@ -533,7 +569,7 @@ const AddListing = () => {
                       <span className="mt-1.5 text-xs font-semibold leading-6 text-gray-600">
                         {option.summary}
                       </span>
-                    </button>
+                    </div>
 
                     {option.model === PRICING_MODELS.PREPAID ? (
                       <div className="mt-3 space-y-1.5 rounded-xl border border-gray-200 bg-white p-3 text-[11px] font-semibold text-gray-600">
@@ -590,6 +626,7 @@ const AddListing = () => {
                             type="checkbox"
                             checked={amanahAcknowledged}
                             disabled={loading}
+                            onClick={(event) => event.stopPropagation()}
                             onChange={(e) =>
                               handleAmanahChange(e.target.checked)
                             }
@@ -597,6 +634,7 @@ const AddListing = () => {
                           />
                           <label
                             htmlFor="amanah-acknowledgement"
+                            onClick={(event) => event.stopPropagation()}
                             className="text-[11px] leading-5 text-gray-700"
                           >
                             {t("pricingPostSaleAckLabel")}
@@ -627,8 +665,8 @@ const AddListing = () => {
             )}
           </div>
 
-          {/* Condition for regular listings, animal type for Pets */}
-          {isPetSelected ? (
+          {/* Animal type for Pets; condition options are pet-specific */}
+          {isPetSelected && (
             <div className="space-y-1">
               <label className="text-xs font-bold text-gray-400 mr-2">
                 {t("animalType")}
@@ -648,29 +686,35 @@ const AddListing = () => {
                 ))}
               </select>
             </div>
-          ) : (
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-gray-400 mr-2">
-                {t("condition")}
-              </label>
-              <div className="flex gap-4">
-                {["new", "used"].map((cond) => (
-                  <button
-                    key={cond}
-                    type="button"
-                    onClick={() => setForm({ ...form, condition: cond })}
-                    className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${
-                      form.condition === cond
-                        ? "bg-[#dc2626] text-white shadow-lg shadow-red-100"
-                        : "bg-gray-50 text-gray-500 hover:bg-gray-100"
-                    }`}
-                  >
-                    {cond === "new" ? t("newCondition") : t("usedCondition")}
-                  </button>
-                ))}
-              </div>
-            </div>
           )}
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-gray-400 mr-2">
+              {t(isPetSelected ? "petCondition" : "condition")}
+            </label>
+            <div
+              className="flex gap-4"
+              role="radiogroup"
+              aria-label={t(isPetSelected ? "petCondition" : "condition")}
+            >
+              {getConditionOptionsForCategory(isPetSelected).map((cond) => (
+                <button
+                  key={cond}
+                  type="button"
+                  role="radio"
+                  aria-checked={form.condition === cond}
+                  onClick={() => setForm({ ...form, condition: cond })}
+                  className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626] focus-visible:ring-offset-2 ${
+                    form.condition === cond
+                      ? "bg-[#dc2626] text-white shadow-lg shadow-red-100"
+                      : "bg-gray-50 text-gray-500 hover:bg-gray-100"
+                  }`}
+                >
+                  {t(getConditionLabelKey(cond))}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {/* Description */}
           <div className="space-y-1">

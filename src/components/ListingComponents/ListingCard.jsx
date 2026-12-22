@@ -19,6 +19,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import { getCategoryName } from "../../utils/category";
 import { resolveImageUrl } from "../../utils/imageUrl";
 import { getListingLocationLabel } from "../../constants/saudiCities";
+import { getConditionLabelKey } from "../../constants/listingConditions";
 
 const ListingCard = ({
   listing,
@@ -199,10 +200,11 @@ const ListingCard = ({
               </span>
             )}
 
-            {/* حالة السلعة جديد/مستعمل (condition) */}
+            {/* حالة السلعة (condition) */}
             {listing.condition && (
               <span className="bg-red-600/90 backdrop-blur-md px-2 py-0.5 rounded-md font-bold text-[10px]">
-                {listing.condition}
+                {t(getConditionLabelKey(listing.condition)) ||
+                  listing.condition}
               </span>
             )}
           </div>
@@ -354,11 +356,12 @@ const ListingCard = ({
                 </span>
               )}
 
-              {/* حالة السلعة (جديد / مستعمل) */}
+              {/* حالة السلعة */}
               {listing.condition && (
                 <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
                   <Tag size={10} />
-                  {listing.condition}
+                  {t(getConditionLabelKey(listing.condition)) ||
+                    listing.condition}
                 </span>
               )}
             </div>

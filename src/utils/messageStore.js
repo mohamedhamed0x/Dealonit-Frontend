@@ -1,3 +1,5 @@
+import { resolveConversationPartner } from "./chatParticipants.js";
+
 const STORAGE_KEY = "chat_messages_store";
 
 const getMessageId = (message) => {
@@ -59,30 +61,29 @@ export const getConversationThreads = (currentUserId) => {
   const threads = new Map();
 
   messages.forEach((message) => {
-    const senderId =
-      message.senderId && typeof message.senderId === "object"
-        ? message.senderId._id
-        : message.senderId;
-    const receiverId =
-      message.receiverId && typeof message.receiverId === "object"
-        ? message.receiverId._id
-        : message.receiverId;
-    const partnerId =
-      String(senderId) === String(currentUserId)
-        ? String(receiverId)
-        : String(senderId);
+    const { partnerId, partnerName } = resolveConversationPartner(
+      message,
+      currentUserId,
+    );
 
     if (!partnerId) return;
 
-    const existing = threads.get(partnerId) || [];
-    existing.push(message);
+    const existing = threads.get(partnerId) || {
+      partnerId,
+      partnerName: "",
+      messages: [],
+    };
+    if (partnerName) {
+      existing.partnerName = partnerName;
+    }
+    existing.messages.push(message);
     threads.set(partnerId, existing);
   });
 
-  return Array.from(threads.entries())
-    .map(([partnerId, threadMessages]) => ({
-      partnerId,
-      messages: threadMessages.sort(
+  return Array.from(threads.values())
+    .map((thread) => ({
+      ...thread,
+      messages: thread.messages.sort(
         (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
       ),
     }))

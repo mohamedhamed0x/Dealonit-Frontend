@@ -100,7 +100,7 @@ const AdminSidebar = () => {
         {/* كارت المشرف الحالي */}
         <div className="p-4 mx-3 my-3 rounded-2xl bg-gradient-to-br from-red-50/70 to-rose-50/40 border border-red-100/80 flex items-center gap-3">
           <div className="relative">
-            <div className="w-11 h-11 rounded-xl bg-white border border-red-200 flex items-center justify-center font-black text-red-600 text-base shadow-sm">
+            <div className="w-11 h-11 shrink-0 overflow-hidden select-none rounded-xl bg-white border border-red-200 flex items-center justify-center font-black text-red-600 text-base shadow-sm">
               {(user?.data?.name || user?.name || "A").charAt(0).toUpperCase()}
             </div>
             <span className="absolute -bottom-0.5 -end-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full"></span>

@@ -22,6 +22,7 @@ const Profile = () => {
   const { direction, language, t } = useLanguage();
   const navigate = useNavigate();
   const isArabic = language === "ar";
+  const userId = user?._id || user?.id || null;
 
   // الحالات المشتركة
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -153,24 +154,48 @@ const Profile = () => {
 
   // جلب إعلانات المستخدم والتصنيفات
   useEffect(() => {
-    if (authLoading || !user) return;
+    if (authLoading) return undefined;
 
-    api
-      .get(`/users/${user._id}/listings`)
-      .then((res) => setListings(res.data?.data || []))
-      .catch((err) =>
-        setAlert({
-          type: "error",
-          message: getApiErrorMessage(err, t, "profileLoadListingsError"),
-        }),
-      )
-      .finally(() => setListingsLoading(false));
+    let active = true;
+    const loadProfileData = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setListings([]);
+      setListingsLoading(true);
+      setAlert({ type: "", message: "" });
 
-    api
-      .get("/categories")
-      .then((res) => setCategories(res.data?.data || res.data || []))
-      .catch(() => {});
-  }, [authLoading, isArabic, t, user]);
+      if (!userId) {
+        setListingsLoading(false);
+        return;
+      }
+
+      try {
+        const res = await api.get(`/users/${userId}/listings`);
+        if (active) setListings(res.data?.data || []);
+      } catch (err) {
+        if (active) {
+          setAlert({
+            type: "error",
+            message: getApiErrorMessage(err, t, "profileLoadListingsError"),
+          });
+        }
+      } finally {
+        if (active) setListingsLoading(false);
+      }
+
+      try {
+        const res = await api.get("/categories");
+        if (active) setCategories(res.data?.data || res.data || []);
+      } catch {
+        // Keep the active category list when categories cannot be refreshed.
+      }
+    };
+
+    loadProfileData();
+    return () => {
+      active = false;
+    };
+  }, [authLoading, isArabic, t, userId]);
 
   // تحديث البروفايل
   const handleProfileSave = async (e) => {

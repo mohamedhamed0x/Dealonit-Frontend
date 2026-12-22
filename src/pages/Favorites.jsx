@@ -23,21 +23,36 @@ const Favorites = () => {
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
   const { direction, language, t } = useLanguage();
+  const userId = user?._id || user?.id || null;
 
   useEffect(() => {
+    let active = true;
+    const loadFavorites = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setFavorites([]);
+      setError("");
+      setLoading(true);
+      if (!userId) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const res = await api.get("/users/favorites");
+        if (active) setFavorites(res.data.data || []);
+      } catch (err) {
+        if (active) {
+          setError(getApiErrorMessage(err, t, "favoritesLoadError"));
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
     loadFavorites();
-  }, []);
-
-  const loadFavorites = async () => {
-    try {
-      const res = await api.get("/users/favorites");
-      setFavorites(res.data.data || []);
-    } catch (err) {
-      setError(getApiErrorMessage(err, t, "favoritesLoadError"));
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => {
+      active = false;
+    };
+  }, [t, userId]);
 
   const removeFavorite = async (e, id) => {
     e.stopPropagation();

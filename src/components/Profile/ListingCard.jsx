@@ -11,11 +11,14 @@ import {
   XCircle,
 } from "lucide-react";
 import StatusBadge from "./StatusBadge";
+import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { getCategoryName } from "../../utils/category";
 import { resolveImageUrl } from "../../utils/imageUrl";
 import { getAnimalTypeLabel } from "../../constants/petAttributes";
+import { getConditionLabelKey } from "../../constants/listingConditions";
 import { getListingLocationLabel } from "../../constants/saudiCities";
+import { isListingOwner } from "../../utils/listingOwnership";
 import {
   PRICING_MODELS,
   formatMinorToSar,
@@ -37,8 +40,12 @@ const ListingCard = ({
   onPay,
   actionLoading,
 }) => {
+  const { user } = useAuth();
   const { t, language } = useLanguage();
   const [renderedAt] = useState(Date.now);
+  // Owner-only pricing and lifecycle metadata must only be rendered for the
+  // authenticated owner of this listing, even if stale state ever lingers.
+  const isOwner = isListingOwner(listing, user);
   const categoryName = getCategoryName(
     listing.category,
     isArabic ? "ar" : "en",
@@ -121,27 +128,27 @@ const ListingCard = ({
             </span>
           )}
           <span className="text-slate-300">•</span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-            {listing.animalType
-              ? getAnimalTypeLabel(
-                  listing.animalType,
-                  isArabic ? "ar" : "en",
-                )
-              : listing.condition === "new"
-                ? isArabic
-                  ? "جديد"
-                  : "New"
-                : isArabic
-                  ? "مستعمل"
-                  : "Used"}
-          </span>
+          {listing.animalType && (
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+              {getAnimalTypeLabel(
+                listing.animalType,
+                isArabic ? "ar" : "en",
+              )}
+            </span>
+          )}
+          {listing.condition && (
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+              {t(getConditionLabelKey(listing.condition)) ||
+                listing.condition}
+            </span>
+          )}
           {locationLabel && (
             <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
               <MapPin size={12} className="text-[#dc2626]" />
               {locationLabel}
             </span>
           )}
-          {listing.pricingModel && (
+          {isOwner && listing.pricingModel && (
             <span
               className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
                 isPrepaid
@@ -154,7 +161,7 @@ const ListingCard = ({
           )}
         </div>
 
-        {isPendingPrepaid && (
+        {isOwner && isPendingPrepaid && (
           <div className="mb-2 space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-2.5">
             <p className="text-[11px] font-bold text-amber-800">
               {t("pricingPrepaidPendingBadge")}
@@ -181,7 +188,7 @@ const ListingCard = ({
           </div>
         )}
 
-        {(isPaidPrepaid || isPostSale) && !isClosed && (
+        {isOwner && (isPaidPrepaid || isPostSale) && !isClosed && (
           <div className="mb-2 space-y-0.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-[10px] font-semibold text-slate-600">
             {isPrepaid && !isPendingPrepaid && (
               <>
@@ -234,7 +241,7 @@ const ListingCard = ({
           )}
         </div>
 
-        {!isClosed && (
+        {isOwner && !isClosed && (
           <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
             <button
               type="button"
@@ -256,7 +263,7 @@ const ListingCard = ({
           </div>
         )}
 
-        {isActive && onClose && !isExpiredPrepaid && (
+        {isOwner && isActive && onClose && !isExpiredPrepaid && (
           <button
             type="button"
             disabled={actionLoading}

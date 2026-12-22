@@ -13,6 +13,12 @@ import {
   isPetCategory,
 } from "../../constants/petAttributes";
 import {
+  getConditionLabelKey,
+  getConditionOptionsForCategory,
+  getConditionValueForCategory,
+  getInitialConditionForCategory,
+} from "../../constants/listingConditions";
+import {
   SAUDI_CITIES,
   getSaudiCityName,
 } from "../../constants/saudiCities";
@@ -31,11 +37,21 @@ const ListingEditModal = ({
   onSave,
 }) => {
   const { t } = useLanguage();
+  const initialIsPet = isPetCategory(
+    categories.find(
+      (c) =>
+        String(c._id) ===
+        String(listing?.category?._id || listing?.category || ""),
+    ) || listing?.category,
+  );
   const [form, setForm] = useState({
     title: listing?.title || "",
     description: listing?.description || "",
     price: listing?.price || "",
-    condition: listing?.condition || "used",
+    condition: getInitialConditionForCategory(
+      listing?.condition || (initialIsPet ? "" : "used"),
+      initialIsPet,
+    ),
     animalType: listing?.animalType || "",
     location: listing?.location || "",
     city: listing?.city || "",
@@ -65,14 +81,19 @@ const ListingEditModal = ({
     const nextIsPet = isPetCategory(nextCategory);
     setForm((prev) => {
       if (nextIsPet && !isPetSelected) {
-        return { ...prev, category: value, condition: "", animalType: "" };
+        return {
+          ...prev,
+          category: value,
+          condition: getInitialConditionForCategory(prev.condition, true),
+          animalType: "",
+        };
       }
       if (!nextIsPet && isPetSelected) {
         return {
           ...prev,
           category: value,
           animalType: "",
-          condition: prev.condition || "used",
+          condition: getInitialConditionForCategory(prev.condition, false),
         };
       }
       return { ...prev, category: value };
@@ -128,9 +149,11 @@ const ListingEditModal = ({
       return;
     }
     const payload = { ...form };
-    if (isPetSelected) {
-      payload.condition = "";
-    } else {
+    payload.condition = getConditionValueForCategory(
+      form.condition,
+      isPetSelected,
+    );
+    if (!isPetSelected) {
       payload.animalType = "";
     }
     payload.detailedAddress = form.detailedAddress || "";
@@ -193,7 +216,7 @@ const ListingEditModal = ({
             ))}
           </select>
 
-          {isPetSelected ? (
+          {isPetSelected && (
             <select
               required
               name="animalType"
@@ -210,18 +233,25 @@ const ListingEditModal = ({
                 </option>
               ))}
             </select>
-          ) : (
-            <select
-              required
-              name="condition"
-              value={form.condition}
-              onChange={handleChange}
-              className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
-            >
-              <option value="new">{isArabic ? "جديد" : "New"}</option>
-              <option value="used">{isArabic ? "مستعمل" : "Used"}</option>
-            </select>
           )}
+
+          <select
+            required={!isPetSelected}
+            name="condition"
+            value={form.condition}
+            onChange={handleChange}
+            aria-label={t(isPetSelected ? "petCondition" : "condition")}
+            className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
+          >
+            {isPetSelected && (
+              <option value="">{t("chooseCondition")}</option>
+            )}
+            {getConditionOptionsForCategory(isPetSelected).map((condition) => (
+              <option key={condition} value={condition}>
+                {t(getConditionLabelKey(condition))}
+              </option>
+            ))}
+          </select>
 
           <select
             required

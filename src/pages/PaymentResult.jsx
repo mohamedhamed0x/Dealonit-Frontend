@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import api from "../services/axios";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getApiErrorMessage } from "../utils/apiError";
 import { formatMinorToSar } from "../utils/commission";
@@ -76,9 +77,12 @@ const fetchPaymentState = async ({ listingId, language }) => {
 const PaymentResult = () => {
   const { listingId } = useParams();
   const location = useLocation();
+  const { user } = useAuth();
   const { direction, language, t } = useLanguage();
   const isArabic = language === "ar";
   const BackIcon = isArabic ? ArrowRight : ArrowLeft;
+  const viewerId = user?._id || user?.id || null;
+  const requestSeq = useRef(0);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -88,27 +92,37 @@ const PaymentResult = () => {
 
   const loadStatus = useCallback(
     async ({ silent = false } = {}) => {
+      const requestId = ++requestSeq.current;
       // Let the effect finish before touching state so initial render stays
       // stable and lint's synchronous-setState rule is respected.
       await Promise.resolve();
-      if (!silent) setLoading(true);
-      else setRefreshing(true);
+      if (requestId !== requestSeq.current) return;
+      if (!silent) {
+        setLoading(true);
+        setData(null);
+      } else {
+        setRefreshing(true);
+      }
       setError("");
       try {
         const { data: nextData, verifyError } = await fetchPaymentState({
           listingId,
           language,
         });
+        if (requestId !== requestSeq.current) return;
         setData(nextData);
         if (verifyError) {
           setError(getApiErrorMessage(verifyError, t, "paymentVerifyError"));
         }
       } catch (err) {
+        if (requestId !== requestSeq.current) return;
         if (!silent) setData(null);
         setError(getApiErrorMessage(err, t, "paymentLoadError"));
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (requestId === requestSeq.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [language, listingId, t],
@@ -116,13 +130,19 @@ const PaymentResult = () => {
 
   useEffect(() => {
     let active = true;
+    const requestId = ++requestSeq.current;
     const fetchStatus = async () => {
+      await Promise.resolve();
+      if (!active || requestId !== requestSeq.current) return;
+      setLoading(true);
+      setData(null);
+      setError("");
       try {
         const { data: nextData, verifyError } = await fetchPaymentState({
           listingId,
           language,
         });
-        if (!active) return;
+        if (!active || requestId !== requestSeq.current) return;
         setData(nextData);
         setError(
           verifyError
@@ -130,17 +150,19 @@ const PaymentResult = () => {
             : "",
         );
       } catch (err) {
-        if (!active) return;
+        if (!active || requestId !== requestSeq.current) return;
+        setData(null);
         setError(getApiErrorMessage(err, t, "paymentLoadError"));
       } finally {
-        if (active) setLoading(false);
+        if (active && requestId === requestSeq.current) setLoading(false);
       }
     };
     fetchStatus();
     return () => {
       active = false;
+      requestSeq.current += 1;
     };
-  }, [language, listingId, t]);
+  }, [language, listingId, t, viewerId]);
 
   const closure = data?.closure || null;
   const payment = data?.payment || null;

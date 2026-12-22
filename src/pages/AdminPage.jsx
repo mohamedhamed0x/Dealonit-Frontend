@@ -1,5 +1,6 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import api from "../services/axios";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getCategoryName } from "../utils/category";
 import { resolveImageUrl } from "../utils/imageUrl";
@@ -297,25 +298,47 @@ const Admin = () => {
   const [deleteTargetId, setDeleteTargetId] = useState(null); // لمودال تأكيد الحذف
   const [actionLoadingId, setActionLoadingId] = useState(null);
 
+  const { user } = useAuth();
   const { direction, language, t } = useLanguage();
   const isRTL = direction === "rtl";
+  const adminId = user?._id || user?.id || null;
+  const requestSeq = useRef(0);
 
-  useEffect(() => {
-    fetchListings();
-  }, []);
-
-  const fetchListings = async () => {
+  const fetchListings = useCallback(async () => {
+    const requestId = ++requestSeq.current;
     try {
       setLoading(true);
       setError("");
       const res = await api.get("/admin/listings");
+      if (requestId !== requestSeq.current) return;
       setListings(res.data?.data || []);
     } catch (err) {
+      if (requestId !== requestSeq.current) return;
+      setListings([]);
+      setSelectedListing(null);
       setError(getApiErrorMessage(err, t, "listingFetchError"));
     } finally {
-      setLoading(false);
+      if (requestId === requestSeq.current) setLoading(false);
     }
-  };
+  }, [t]);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setListings([]);
+      setSelectedListing(null);
+      setDeleteTargetId(null);
+      setError("");
+      fetchListings();
+    };
+    load();
+    return () => {
+      active = false;
+      requestSeq.current += 1;
+    };
+  }, [adminId, fetchListings]);
 
   // الموافقة على الإعلان
   const handleApprove = async (id) => {
@@ -754,7 +777,7 @@ const Admin = () => {
                         {/* بيانات البائع */}
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-full bg-red-100 text-red-600 font-black text-xs flex items-center justify-center flex-shrink-0">
+                            <div className="w-7 h-7 shrink-0 select-none overflow-hidden rounded-full bg-red-100 text-red-600 font-black text-xs flex items-center justify-center">
                               {listing.userId?.name?.charAt(0) || "U"}
                             </div>
                             <div className="min-w-0">
@@ -1080,16 +1103,16 @@ const Admin = () => {
               </div>
 
               {/* تفاصيل البائع ووسائل التواصل */}
-              <div className="p-3.5 rounded-xl border border-red-100 bg-red-50/40 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-black">
+              <div className="p-3.5 rounded-xl border border-red-100 bg-red-50/40 flex items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <div className="w-10 h-10 shrink-0 select-none overflow-hidden rounded-full bg-red-100 text-red-600 flex items-center justify-center font-black">
                     {selectedListing.userId?.name?.charAt(0) || "U"}
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-800">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-bold text-slate-800">
                       {selectedListing.userId?.name || t("user")}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="truncate text-[11px] text-slate-400">
                       {selectedListing.userId?.email || ""}
                     </div>
                   </div>

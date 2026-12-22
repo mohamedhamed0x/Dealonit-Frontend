@@ -80,7 +80,7 @@ const Register = () => {
         <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
           <img
             src="/logo.png"
-            alt="Deal On It"
+            alt="DealOnIt"
             className="h-10 sm:h-12 md:h-16 w-auto max-w-[58%] sm:max-w-[65%] object-contain bg-white rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm"
           />
           <Link

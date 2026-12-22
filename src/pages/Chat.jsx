@@ -278,22 +278,41 @@ import { Send, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { io } from "socket.io-client";
 import api from "../services/axios";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getSocketBaseUrl } from "../utils/apiConfig";
 import { getApiErrorMessage } from "../utils/apiError";
+import {
+  getConversationPartner,
+  getMessageSenderId,
+  getPartnerDisplayName,
+  getParticipantId,
+  resolveConversationPartner,
+} from "../utils/chatParticipants";
 
 const socket = io(getSocketBaseUrl(), { autoConnect: false });
 
 const Chat = () => {
   const [searchParams] = useSearchParams();
   const receiverId = searchParams.get("user");
+  const { user } = useAuth();
+  const currentUserId = user?._id || user?.id || null;
   const { direction, language, t } = useLanguage();
-  const receiverName = searchParams.get("name") || t("user");
+  const queryName = (searchParams.get("name") || "").trim();
+  const currentUserName = String(user?.name || "").trim();
+  const safeQueryName =
+    queryName && queryName !== currentUserName ? queryName : "";
 
   const [messages, setMessages] = useState([]);
+  const [partnerName, setPartnerName] = useState("");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
+
+  const receiverName = getPartnerDisplayName(
+    { partnerName, partnerId: receiverId },
+    t("user"),
+  );
 
   useEffect(() => {
     socket.connect();
@@ -301,30 +320,61 @@ const Chat = () => {
   }, []);
 
   useEffect(() => {
-    if (!receiverId) return;
+    if (!receiverId) return undefined;
+    let active = true;
+
+    const applyPartnerFromMessage = (msg) => {
+      const resolved = resolveConversationPartner(msg, currentUserId);
+      if (
+        resolved.partnerName &&
+        (!receiverId || String(resolved.partnerId) === String(receiverId))
+      ) {
+        setPartnerName(resolved.partnerName);
+      }
+    };
+
     const fetchHistory = async () => {
       setLoading(true);
+      setMessages([]);
+      setPartnerName(safeQueryName);
       try {
         const res = await api.get(`/messages/${receiverId}`);
-        setMessages(res.data.data || []);
+        if (!active) return;
+        const history = res.data.data || [];
+        setMessages(history);
+        const partner = getConversationPartner(
+          history,
+          currentUserId,
+          receiverId,
+        );
+        if (partner.partnerName) setPartnerName(partner.partnerName);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    fetchHistory();
-    socket.emit("join", receiverId);
-    socket.on("newMessage", (msg) => {
+
+    const handleNewMessage = (msg) => {
+      const senderId = getParticipantId(msg?.senderId);
+      const msgReceiverId = getParticipantId(msg?.receiverId);
       if (
-        String(msg.senderId) === String(receiverId) ||
-        String(msg.receiverId) === String(receiverId)
+        senderId === String(receiverId) ||
+        msgReceiverId === String(receiverId)
       ) {
         setMessages((prev) => [...prev, msg]);
+        applyPartnerFromMessage(msg);
       }
-    });
-    return () => socket.off("newMessage");
-  }, [receiverId]);
+    };
+
+    fetchHistory();
+    socket.emit("join", receiverId);
+    socket.on("newMessage", handleNewMessage);
+    return () => {
+      active = false;
+      socket.off("newMessage", handleNewMessage);
+    };
+  }, [receiverId, currentUserId, safeQueryName]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -337,7 +387,10 @@ const Chat = () => {
     setInput("");
     try {
       const res = await api.post("/messages", { receiverId, message: text });
-      setMessages((prev) => [...prev, res.data.data]);
+      const created = res.data.data;
+      setMessages((prev) => [...prev, created]);
+      const partner = resolveConversationPartner(created, currentUserId);
+      if (partner.partnerName) setPartnerName(partner.partnerName);
       socket.emit("sendMessage", { receiverId, message: text });
     } catch (err) {
       console.error(getApiErrorMessage(err, t, "messageSendError"));
@@ -355,8 +408,8 @@ const Chat = () => {
         <div className="h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-red-100 text-[#dc2626] select-none flex">
           <User size={16} />
         </div>
-        <div>
-          <h3 className="text-sm font-bold text-gray-800 leading-none">
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-bold text-gray-800 leading-none">
             {receiverName}
           </h3>
           <span className="text-[10px] text-green-500 font-bold">
@@ -374,7 +427,10 @@ const Chat = () => {
         ) : (
           <AnimatePresence initial={false}>
             {messages.map((msg, idx) => {
-              const isMine = String(msg.senderId) !== String(receiverId);
+              const senderId = getMessageSenderId(msg);
+              const isMine = currentUserId
+                ? senderId === String(currentUserId)
+                : senderId !== String(receiverId);
               return (
                 <motion.div
                   key={idx}
