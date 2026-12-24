@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import {
   PRICING_MODELS,
   PRICING_CURRENCY,
+  MIN_PRODUCT_PRICE_MINOR,
+  MIN_POST_SALE_COMMISSION_MINOR,
   PREPAID_BASE_AMOUNT_MINOR,
   PREPAID_VAT_RATE_PERCENT,
   PREPAID_VAT_AMOUNT_MINOR,
@@ -13,14 +16,20 @@ import {
   POST_SALE_COMMISSION_RATE_PERCENT,
   buildPrepaidPricing,
   isValidPricingModel,
+  isValidProductPrice,
+  getProductPriceErrorKey,
   parsePositiveSarToMinor,
   computePostSaleCommissionMinor,
+  calculatePostSaleCommissionFromMinor,
   calculatePostSaleCommission,
   formatMinorToSar,
   formatPricingDate,
   getPricingModelLabelKey,
   previewPostSaleCommission,
 } from "./pricing.js";
+
+const require = createRequire(import.meta.url);
+const backendPricing = require("../../../dealOnIt-main/utils/pricing.js");
 
 test("prepaid display breakdown is SAR 115 total without double VAT", () => {
   assert.equal(PREPAID_BASE_AMOUNT_MINOR, 10000);
@@ -92,16 +101,39 @@ test("positive SAR parsing converts to integer halalas and rejects bad input", (
   }
 });
 
-test("post-sale commission mirrors the backend half-up 1% calculation", () => {
+test("post-sale commission mirrors the backend half-up 1% calculation and 1 SAR minimum", () => {
+  assert.equal(MIN_POST_SALE_COMMISSION_MINOR, 100);
   assert.equal(computePostSaleCommissionMinor(150050), 1501);
   assert.equal(computePostSaleCommissionMinor(100050), 1001);
   assert.equal(computePostSaleCommissionMinor(10000), 100);
-  assert.equal(computePostSaleCommissionMinor(49), null);
+  assert.equal(computePostSaleCommissionMinor(9950), 100);
+  assert.equal(computePostSaleCommissionMinor(9949), 100);
+  assert.equal(computePostSaleCommissionMinor(5000), 100);
+  assert.equal(computePostSaleCommissionMinor(49), 100);
   assert.equal(computePostSaleCommissionMinor(0), null);
   assert.deepEqual(calculatePostSaleCommission("1500.50"), {
     salePriceMinor: 150050,
     commissionRatePercent: 1,
+    rawCommissionAmountMinor: 1501,
     commissionAmountMinor: 1501,
+    minimumCommissionApplied: false,
+    currency: "SAR",
+  });
+  assert.deepEqual(calculatePostSaleCommission("99.49"), {
+    salePriceMinor: 9949,
+    commissionRatePercent: 1,
+    rawCommissionAmountMinor: 99,
+    commissionAmountMinor: 100,
+    minimumCommissionApplied: true,
+    currency: "SAR",
+  });
+  // Raw 1% equals exactly 1 SAR: normal display without the minimum flag.
+  assert.deepEqual(calculatePostSaleCommission("99.50"), {
+    salePriceMinor: 9950,
+    commissionRatePercent: 1,
+    rawCommissionAmountMinor: 100,
+    commissionAmountMinor: 100,
+    minimumCommissionApplied: false,
     currency: "SAR",
   });
   assert.deepEqual(
@@ -109,8 +141,67 @@ test("post-sale commission mirrors the backend half-up 1% calculation", () => {
     calculatePostSaleCommission("1000.50"),
   );
   assert.equal(calculatePostSaleCommission("0"), null);
-  assert.equal(calculatePostSaleCommission("0.49"), null);
   assert.equal(calculatePostSaleCommission("12.345"), null);
+});
+
+test("frontend and backend pricing calculations produce identical results", () => {
+  assert.equal(MIN_PRODUCT_PRICE_MINOR, backendPricing.MIN_PRODUCT_PRICE_MINOR);
+  assert.equal(
+    MIN_POST_SALE_COMMISSION_MINOR,
+    backendPricing.MIN_POST_SALE_COMMISSION_MINOR,
+  );
+  for (const price of [
+    "9.99",
+    "10",
+    "10.00",
+    "10.01",
+    "100",
+    "250.50",
+    "0.01",
+    "1e3",
+    "10.123",
+    "",
+  ]) {
+    assert.equal(
+      isValidProductPrice(price),
+      backendPricing.isValidProductPrice(price),
+      `price ${price}`,
+    );
+  }
+  assert.equal(getProductPriceErrorKey("9.99"), "pricingPriceMinimum");
+  assert.equal(getProductPriceErrorKey("10"), null);
+  assert.equal(getProductPriceErrorKey("abc"), "pricingPriceInvalid");
+
+  for (const input of [
+    "0.49",
+    "0.99",
+    "9.95",
+    "49.00",
+    "99.49",
+    "99.50",
+    "100.00",
+    "100.50",
+    "150.00",
+    "1500.50",
+  ]) {
+    assert.deepEqual(
+      calculatePostSaleCommission(input),
+      backendPricing.calculatePostSaleCommission(input),
+      `sale price ${input}`,
+    );
+  }
+  for (const minor of [49, 99, 9949, 9950, 10000, 10049, 10050, 150050]) {
+    assert.deepEqual(
+      calculatePostSaleCommissionFromMinor(minor),
+      backendPricing.calculatePostSaleCommissionFromMinor(minor),
+      `minor ${minor}`,
+    );
+    assert.equal(
+      computePostSaleCommissionMinor(minor),
+      backendPricing.computePostSaleCommissionMinor(minor),
+      `minor commission ${minor}`,
+    );
+  }
 });
 
 test("SAR minor formatting and dates render safely", () => {

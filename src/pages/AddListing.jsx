@@ -22,6 +22,7 @@ import {
   PRICING_MODELS,
   buildPrepaidPricing,
   formatMinorToSar,
+  getProductPriceErrorKey,
   isValidPricingModel,
 } from "../utils/pricing";
 import {
@@ -69,6 +70,7 @@ const AddListing = () => {
 
   const [pricingModel, setPricingModel] = useState("");
   const [amanahAcknowledged, setAmanahAcknowledged] = useState(false);
+  const [priceError, setPriceError] = useState("");
   const [pricingError, setPricingError] = useState("");
   const [amanahError, setAmanahError] = useState("");
   const prepaidPricing = buildPrepaidPricing();
@@ -130,6 +132,9 @@ const AddListing = () => {
   }, []);
 
   const handleChange = (e) => {
+    if (e.target.name === "price") {
+      setPriceError("");
+    }
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -208,6 +213,13 @@ const AddListing = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const priceErrorKey = getProductPriceErrorKey(form.price);
+    if (priceErrorKey) {
+      setPriceError(t(priceErrorKey));
+      return;
+    }
+    setPriceError("");
 
     if (!acceptedPolicies) {
       setConsentError(true);
@@ -392,9 +404,20 @@ const AddListing = () => {
                 placeholder="0.00"
                 value={form.price}
                 onChange={handleChange}
+                aria-invalid={priceError ? "true" : undefined}
+                aria-describedby={priceError ? "listing-price-error" : undefined}
                 className="w-full p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#dc2626] transition-all outline-none text-sm font-medium"
                 required
               />
+              {priceError && (
+                <p
+                  id="listing-price-error"
+                  role="alert"
+                  className="px-2 text-xs font-bold text-red-600"
+                >
+                  {priceError}
+                </p>
+              )}
             </div>
 
             {/* Category */}

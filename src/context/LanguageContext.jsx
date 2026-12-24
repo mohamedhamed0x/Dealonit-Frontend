@@ -388,6 +388,10 @@ const translations = {
       "أدخل سعر بيع موجبًا بالريال السعودي بخانة عشرية واحدة أو خانتين كحد أقصى.",
     pricingPostSalePriceTooSmall:
       "سعر البيع صغير جدًا لاحتساب عمولة 1%.",
+    pricingPriceMinimum: "أقل سعر مسموح للمنتج هو 10 ريال سعودي.",
+    pricingPriceInvalid:
+      "أدخل سعرًا صحيحًا بالريال السعودي بخانة عشرية واحدة أو خانتين كحد أقصى.",
+    pricingMinimumCommissionApplied: "الحد الأدنى للعمولة هو 1 ريال سعودي.",
     pricingPostSalePaymentTitle: "دفع عمولة البيع 1%",
     pricingPostSalePaymentPendingNote:
       "يبقى الإعلان نشطًا حتى يتم التحقق من دفع العمولة من الخادم عبر MyFatoorah.",
@@ -867,6 +871,10 @@ const translations = {
       "Enter a positive selling price in SAR with at most two decimal places.",
     pricingPostSalePriceTooSmall:
       "The sale price is too small to calculate a 1% commission.",
+    pricingPriceMinimum: "The minimum product price is 10 SAR.",
+    pricingPriceInvalid:
+      "Enter a valid SAR price with at most two decimal places.",
+    pricingMinimumCommissionApplied: "The minimum commission is 1 SAR.",
     pricingPostSalePaymentTitle: "Pay 1% sale commission",
     pricingPostSalePaymentPendingNote:
       "The listing stays active until the commission payment is verified by the backend via MyFatoorah.",

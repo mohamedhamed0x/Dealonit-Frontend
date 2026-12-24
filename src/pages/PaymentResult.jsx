@@ -18,6 +18,7 @@ import { getApiErrorMessage } from "../utils/apiError";
 import { formatMinorToSar } from "../utils/commission";
 import {
   PRICING_MODELS,
+  calculatePostSaleCommissionFromMinor,
   formatPricingDate,
   getPricingModelLabelKey,
 } from "../utils/pricing";
@@ -252,6 +253,22 @@ const PaymentResult = () => {
     payment?.commissionAmountMinor ??
     payment?.amountMinor ??
     null;
+  const storedMinimumCommissionApplied =
+    typeof closure?.minimumCommissionApplied === "boolean"
+      ? closure.minimumCommissionApplied
+      : typeof payment?.minimumCommissionApplied === "boolean"
+        ? payment.minimumCommissionApplied
+        : null;
+  const derivedCommission =
+    isPostSale && salePriceMinor !== null
+      ? calculatePostSaleCommissionFromMinor(Number(salePriceMinor))
+      : null;
+  const minimumCommissionApplied =
+    isPostSale &&
+    (storedMinimumCommissionApplied !== null
+      ? storedMinimumCommissionApplied
+      : derivedCommission?.minimumCommissionApplied === true &&
+        Number(commissionAmountMinor) === derivedCommission.commissionAmountMinor);
   const activatedAt = listing?.activatedAt || null;
   const expiresAt = listing?.expiresAt || null;
   const closedAt = closure?.closedAt || null;
@@ -552,6 +569,14 @@ const PaymentResult = () => {
                             </div>
                           )}
                         </dl>
+                        {minimumCommissionApplied && (
+                          <p
+                            role="note"
+                            className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold leading-5 text-amber-800"
+                          >
+                            {t("pricingMinimumCommissionApplied")}
+                          </p>
+                        )}
                         <p className="mt-2 text-[11px] font-semibold leading-5 text-slate-500">
                           {t("pricingPostSaleAmanahNote")}
                         </p>

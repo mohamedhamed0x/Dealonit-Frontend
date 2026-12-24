@@ -43,8 +43,6 @@ const ClosureConfirmDialog = ({
   const preview =
     salePriceMinor === null ? null : previewPostSaleCommission(salePrice);
   const isPriceInvalid = salePrice.trim() !== "" && salePriceMinor === null;
-  const isPriceTooSmall =
-    salePriceMinor !== null && preview === null;
 
   useEffect(() => {
     const previouslyFocused =
@@ -111,12 +109,8 @@ const ClosureConfirmDialog = ({
 
   const handleSaleConfirm = () => {
     if (loading) return;
-    if (salePriceMinor === null) {
+    if (salePriceMinor === null || !preview) {
       setFormError(t("pricingPostSaleInvalidPrice"));
-      return;
-    }
-    if (!preview) {
-      setFormError(t("pricingPostSalePriceTooSmall"));
       return;
     }
     if (!confirmed) {
@@ -192,17 +186,12 @@ const ClosureConfirmDialog = ({
                 }}
                 disabled={loading}
                 placeholder={t("pricingPostSaleSalePricePlaceholder")}
-                aria-invalid={isPriceInvalid || isPriceTooSmall ? "true" : undefined}
+                aria-invalid={isPriceInvalid ? "true" : undefined}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-900 outline-none transition focus:border-[#dc2626] focus:bg-white"
               />
               {isPriceInvalid && (
                 <p role="alert" className="text-xs font-bold text-red-600">
                   {t("pricingPostSaleInvalidPrice")}
-                </p>
-              )}
-              {isPriceTooSmall && (
-                <p role="alert" className="text-xs font-bold text-red-600">
-                  {t("pricingPostSalePriceTooSmall")}
                 </p>
               )}
             </div>
@@ -231,6 +220,14 @@ const ClosureConfirmDialog = ({
                     {t("currency")}
                   </span>
                 </div>
+                {preview.minimumCommissionApplied && (
+                  <p
+                    role="note"
+                    className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold leading-5 text-amber-800"
+                  >
+                    {t("pricingMinimumCommissionApplied")}
+                  </p>
+                )}
               </div>
             )}
 

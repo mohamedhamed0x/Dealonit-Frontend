@@ -26,6 +26,7 @@ import {
   LISTING_IMAGE_ACCEPT,
   validateListingImageSelection,
 } from "../../utils/listingImages";
+import { getProductPriceErrorKey } from "../../utils/pricing";
 
 const ListingEditModal = ({
   listing,
@@ -61,6 +62,7 @@ const ListingEditModal = ({
   });
   const [images, setImages] = useState([]);
   const [imageError, setImageError] = useState("");
+  const [priceError, setPriceError] = useState("");
   const [imageInputKey, setImageInputKey] = useState(0);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
@@ -72,6 +74,9 @@ const ListingEditModal = ({
   const language = isArabic ? "ar" : "en";
 
   const handleChange = (e) => {
+    if (e.target.name === "price") {
+      setPriceError("");
+    }
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
@@ -143,6 +148,12 @@ const ListingEditModal = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const priceErrorKey = getProductPriceErrorKey(form.price);
+    if (priceErrorKey) {
+      setPriceError(t(priceErrorKey));
+      return;
+    }
+    setPriceError("");
     const imageCheck = validateListingImageSelection(images);
     if (!imageCheck.valid) {
       setImageError(t(imageCheck.key));
@@ -189,15 +200,28 @@ const ListingEditModal = ({
             className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
           />
 
-          <input
-            required
-            type="number"
-            name="price"
-            value={form.price}
-            onChange={handleChange}
-            placeholder={isArabic ? "السعر" : "Price"}
-            className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
-          />
+          <div className="space-y-1">
+            <input
+              required
+              type="number"
+              name="price"
+              value={form.price}
+              onChange={handleChange}
+              aria-invalid={priceError ? "true" : undefined}
+              aria-describedby={priceError ? "edit-listing-price-error" : undefined}
+              placeholder={isArabic ? "السعر" : "Price"}
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
+            />
+            {priceError && (
+              <p
+                id="edit-listing-price-error"
+                role="alert"
+                className="text-xs font-bold text-red-600"
+              >
+                {priceError}
+              </p>
+            )}
+          </div>
 
           <select
             required

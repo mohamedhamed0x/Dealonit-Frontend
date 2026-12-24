@@ -14,6 +14,9 @@ export const PRICING_MODELS = Object.freeze({
 
 export const PRICING_CURRENCY = "SAR";
 
+export const MIN_PRODUCT_PRICE_MINOR = 1000;
+export const MIN_POST_SALE_COMMISSION_MINOR = 100;
+
 export const PREPAID_BASE_AMOUNT_MINOR = 10000;
 export const PREPAID_VAT_RATE_PERCENT = 15;
 export const PREPAID_VAT_AMOUNT_MINOR = 1500;
@@ -68,32 +71,67 @@ export const parsePositiveSarToMinor = (value) => {
 };
 
 /**
- * 1% commission in halalas with half-up rounding:
- * commissionMinor = floor((salePriceMinor + 50) / 100).
- * Returns null when the amount is invalid or rounds below one halala.
+ * Product prices must parse as positive SAR with at most two decimals and be
+ * at least the 10 SAR minimum (mirrors the backend rule).
  */
-export const computePostSaleCommissionMinor = (salePriceMinor) => {
+export const isValidProductPrice = (value) => {
+  const priceMinor = parsePositiveSarToMinor(value);
+  return priceMinor !== null && priceMinor >= MIN_PRODUCT_PRICE_MINOR;
+};
+
+export const getProductPriceErrorKey = (value) => {
+  const priceMinor = parsePositiveSarToMinor(value);
+  if (priceMinor === null) return "pricingPriceInvalid";
+  if (priceMinor < MIN_PRODUCT_PRICE_MINOR) return "pricingPriceMinimum";
+  return null;
+};
+
+export const computeRawPostSaleCommissionMinor = (salePriceMinor) => {
   if (!Number.isSafeInteger(salePriceMinor) || salePriceMinor <= 0) {
     return null;
   }
-  const commissionMinor = Math.floor((salePriceMinor + 50) / 100);
-  return Number.isSafeInteger(commissionMinor) && commissionMinor >= 1
-    ? commissionMinor
-    : null;
+  const rawCommissionMinor = Math.floor((salePriceMinor + 50) / 100);
+  return Number.isSafeInteger(rawCommissionMinor) ? rawCommissionMinor : null;
+};
+
+/**
+ * 1% commission in halalas with half-up rounding, clamped to the 1 SAR
+ * minimum: payable = max(100, floor((salePriceMinor + 50) / 100)).
+ * Returns null only when the sale amount is invalid.
+ */
+export const computePostSaleCommissionMinor = (salePriceMinor) => {
+  const rawCommissionMinor = computeRawPostSaleCommissionMinor(salePriceMinor);
+  if (rawCommissionMinor === null) return null;
+  return Math.max(MIN_POST_SALE_COMMISSION_MINOR, rawCommissionMinor);
+};
+
+/**
+ * Full breakdown mirrored from the backend. `minimumCommissionApplied` is true
+ * only when the raw rounded 1% amount is below 100 halalas; a raw amount equal
+ * to exactly 100 halalas is shown normally without the minimum flag.
+ */
+export const calculatePostSaleCommissionFromMinor = (salePriceMinor) => {
+  const rawCommissionAmountMinor =
+    computeRawPostSaleCommissionMinor(salePriceMinor);
+  if (rawCommissionAmountMinor === null) return null;
+  return {
+    salePriceMinor,
+    commissionRatePercent: POST_SALE_COMMISSION_RATE_PERCENT,
+    rawCommissionAmountMinor,
+    commissionAmountMinor: Math.max(
+      MIN_POST_SALE_COMMISSION_MINOR,
+      rawCommissionAmountMinor,
+    ),
+    minimumCommissionApplied:
+      rawCommissionAmountMinor < MIN_POST_SALE_COMMISSION_MINOR,
+    currency: PRICING_CURRENCY,
+  };
 };
 
 export const calculatePostSaleCommission = (salePriceInput) => {
   const salePriceMinor = parsePositiveSarToMinor(salePriceInput);
   if (salePriceMinor === null) return null;
-  const commissionAmountMinor =
-    computePostSaleCommissionMinor(salePriceMinor);
-  if (commissionAmountMinor === null) return null;
-  return {
-    salePriceMinor,
-    commissionRatePercent: POST_SALE_COMMISSION_RATE_PERCENT,
-    commissionAmountMinor,
-    currency: PRICING_CURRENCY,
-  };
+  return calculatePostSaleCommissionFromMinor(salePriceMinor);
 };
 
 export const formatMinorToSar = (amountMinor) => {
