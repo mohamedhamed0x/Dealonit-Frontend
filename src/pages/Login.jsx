@@ -252,11 +252,17 @@ const AuthPage = () => {
         className="relative z-10 w-full max-w-[400px]"
       >
         <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
-          <img
-            src="/logo.png"
-            alt="DealOnIt"
-            className="h-10 sm:h-12 md:h-16 w-auto max-w-[58%] sm:max-w-[65%] object-contain bg-white/90 rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm"
-          />
+          <Link
+            to="/"
+            className="max-w-[58%] sm:max-w-[65%]"
+            aria-label="DealOnIt"
+          >
+            <img
+              src="/logo.png"
+              alt="DealOnIt"
+              className="h-10 sm:h-12 md:h-16 w-auto max-w-full object-contain bg-white/90 rounded-2xl px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm"
+            />
+          </Link>
           <Link
             to="/listings"
             className="inline-flex items-center gap-1 sm:gap-1.5 bg-white/90 hover:bg-white text-[#dc2626] font-bold text-[11px] sm:text-xs md:text-sm px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm border border-white/60 transition-colors shrink-0"

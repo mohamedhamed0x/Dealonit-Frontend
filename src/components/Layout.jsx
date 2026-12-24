@@ -301,7 +301,7 @@
 // export default Layout;
 
 import React, { useState, useRef, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Home,
   Plus,
@@ -472,16 +472,16 @@ const Layout = ({ children }) => {
       {!isAdmin && (
         <aside className="hidden md:flex w-64 bg-white border-e border-slate-100 flex-col sticky top-0 h-screen z-20 select-none">
           {/* الشعار للديسكتوب */}
-          <div
+          <Link
+            to="/"
             className=" flex items-center justify-center px-6 border-b border-slate-100 cursor-pointer"
-            onClick={() => navigate("/listings")}
           >
             <img
               src="/logo.png"
               alt={t("logoAlt") || "Logo"}
               className="h-[120px] w-auto max-w-full object-contain transition-transform hover:scale-105"
             />
-          </div>
+          </Link>
 
           <div className="p-4 pb-2">
             <button
@@ -565,16 +565,16 @@ const Layout = ({ children }) => {
             ) : null}
 
             {/* اللوجو الخاص بجهة الهاتف (يظهر فقط في الموبايل md:hidden) */}
-            <div
+            <Link
+              to="/"
               className="md:hidden flex items-center cursor-pointer"
-              onClick={() => navigate("/listings")}
             >
               <img
                 src="/logo.png"
                 alt={t("logoAlt") || "Logo"}
                 className="h-20 w-auto max-w-[170px] object-contain"
               />
-            </div>
+            </Link>
           </div>
 
           <div className="flex items-center gap-2.5 ms-auto shrink-0">

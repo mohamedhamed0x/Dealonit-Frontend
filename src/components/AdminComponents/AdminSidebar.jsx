@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Layers,
@@ -67,7 +67,11 @@ const AdminSidebar = () => {
       <div>
         {/* الشعار */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <Link
+            to="/"
+            className="flex items-center gap-3"
+            onClick={() => setMobileOpen(false)}
+          >
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-500 flex items-center justify-center text-white shadow-md shadow-red-500/20">
               <Sparkles size={20} />
             </div>
@@ -86,7 +90,7 @@ const AdminSidebar = () => {
                   : "Management Console"}
               </p>
             </div>
-          </div>
+          </Link>
 
           {/* زر إغلاق للموبايل فقط */}
           <button
