@@ -454,6 +454,20 @@ const translations = {
     pricingPaymentPreserved:
       "لا يمكن حذف إعلان مدفوع مسبقًا لأن سجل الدفع الموثق يجب حفظه",
     pricingPostSaleProceed: "المتابعة إلى الدفع",
+    sellerLabel: "البائع",
+    sellerVerificationVerified: "موثق",
+    sellerVerificationUnverified: "غير موثق",
+    sellerVerificationVerifiedTooltip:
+      "حساب البائع موثق من DealOnIt. توثيق الحساب منفصل عن حالة اعتماد الإعلان.",
+    sellerVerificationUnverifiedTooltip:
+      "حساب البائع غير موثق من DealOnIt. توثيق الحساب منفصل عن حالة اعتماد الإعلان.",
+    congratsListingTitle: "مبروك! تم نشر إعلانك",
+    congratsListingMessage:
+      "تم نشر إعلانك بنجاح وأصبح الآن متاحًا للمشترين على DealOnIt.",
+    congratsSoldTitle: "مبروك! تم بيع إعلانك",
+    congratsSoldMessage:
+      "تم إغلاق إعلانك بنجاح كإعلان مبيع ولن يظهر للمشترين بعد الآن.",
+    congratsCloseAction: "متابعة",
   },
   en: {
     home: "Home",
@@ -919,6 +933,20 @@ const translations = {
     pricingPaymentPreserved:
       "A paid prepaid listing cannot be deleted because its verified payment record must be preserved",
     pricingPostSaleProceed: "Continue to payment",
+    sellerLabel: "Seller",
+    sellerVerificationVerified: "Verified",
+    sellerVerificationUnverified: "Unverified",
+    sellerVerificationVerifiedTooltip:
+      "This seller's account is verified by DealOnIt. Account verification is separate from listing approval.",
+    sellerVerificationUnverifiedTooltip:
+      "This seller's account is not verified by DealOnIt. Account verification is separate from listing approval.",
+    congratsListingTitle: "Congratulations! Your listing is live",
+    congratsListingMessage:
+      "Your listing was published successfully and is now visible to buyers on DealOnIt.",
+    congratsSoldTitle: "Congratulations! Your listing sold",
+    congratsSoldMessage:
+      "Your listing was closed successfully as sold and is no longer visible to buyers.",
+    congratsCloseAction: "Continue",
   },
 };
 

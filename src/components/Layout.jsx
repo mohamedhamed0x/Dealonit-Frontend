@@ -334,7 +334,8 @@ const Layout = ({ children }) => {
   const headerProfileRef = useRef(null);
 
   const isAdmin = user?.role === "admin";
-  const isMainPage = location.pathname === "/listings";
+  const isMainPage =
+    location.pathname === "/" || location.pathname === "/listings";
   const isListingDetails = location.pathname.startsWith("/listings/");
   const isChatPage = location.pathname.startsWith("/chat");
   const isAr = language === "ar";
@@ -387,7 +388,7 @@ const Layout = ({ children }) => {
   };
 
   const navItems = [
-    { icon: <Home size={20} />, label: t("home"), path: "/listings" },
+    { icon: <Home size={20} />, label: t("home"), path: "/" },
 
     {
       icon: <Heart size={20} />,
@@ -495,7 +496,10 @@ const Layout = ({ children }) => {
 
           <nav className="flex-1 px-4 py-2 space-y-1.5 overflow-y-auto">
             {navItems.map((item, idx) => {
-              const isActive = location.pathname === item.path;
+              const isActive =
+                item.path === "/"
+                  ? isMainPage
+                  : location.pathname === item.path;
               return (
                 <button
                   key={idx}
@@ -634,11 +638,9 @@ const Layout = ({ children }) => {
         {!isAdmin && !isListingDetails && !isChatPage && (
           <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 flex justify-around items-center h-16 z-40 px-3 shadow-[0_-4px_20px_rgba(0,0,0,0.03)]">
             <button
-              onClick={() => navigate("/listings")}
+              onClick={() => navigate("/")}
               className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-                location.pathname === "/listings"
-                  ? "text-[#dc2626]"
-                  : "text-slate-400"
+                isMainPage ? "text-[#dc2626]" : "text-slate-400"
               }`}
             >
               <Home size={20} />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Mail,
   Lock,
@@ -32,7 +32,6 @@ const AuthPage = () => {
   const [pendingEmail, setPendingEmail] = useState("");
 
   const canvasRef = useRef(null);
-  const navigate = useNavigate();
   const { getProfile } = useAuth();
   const { direction, t } = useLanguage();
 
@@ -172,15 +171,17 @@ const AuthPage = () => {
         });
 
         const authData = res.data?.data || res.data || {};
-        const { token, user } = authData;
+        const { token } = authData;
 
         if (!token) {
           throw new Error("لم يتم إرجاع توكن بعد تسجيل الدخول");
         }
 
         localStorage.setItem("token", token);
-        await getProfile();
-        user?.role === "admin" ? navigate("/admin") : navigate("/listings");
+        const profile = await getProfile();
+        if (!profile) {
+          throw new Error(t("genericError"));
+        }
         return;
       }
 
@@ -213,12 +214,12 @@ const AuthPage = () => {
         password: formData.password,
       });
       const authData = res.data?.data || res.data || {};
-      const { token, user } = authData;
+      const { token } = authData;
       if (!token) throw new Error(t("genericError"));
 
       localStorage.setItem("token", token);
-      await getProfile();
-      user?.role === "admin" ? navigate("/admin") : navigate("/listings");
+      const profile = await getProfile();
+      if (!profile) throw new Error(t("genericError"));
     } catch (err) {
       setPendingEmail("");
       setIsLogin(true);
@@ -264,7 +265,7 @@ const AuthPage = () => {
             />
           </Link>
           <Link
-            to="/listings"
+            to="/"
             className="inline-flex items-center gap-1 sm:gap-1.5 bg-white/90 hover:bg-white text-[#dc2626] font-bold text-[11px] sm:text-xs md:text-sm px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm border border-white/60 transition-colors shrink-0"
           >
             <Home size={16} />

@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import api from "../services/axios";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import CongratulationsModal from "../components/CongratulationsModal";
 import ClosureConfirmDialog from "../components/Profile/ClosureConfirmDialog";
 import ListingEditModal from "../components/Profile/ListingEditModal";
 import ListingsSection from "../components/Profile/ListingsSection";
@@ -16,6 +17,10 @@ import {
   isValidSaudiPhone,
   normalizeSaudiPhone,
 } from "../utils/saudiPhone";
+import {
+  claimCelebrationOnce,
+  getListingSoldCelebration,
+} from "../utils/successCelebrations";
 
 const Profile = () => {
   const { user, setUser, loading: authLoading } = useAuth();
@@ -36,10 +41,13 @@ const Profile = () => {
   const [editingListing, setEditingListing] = useState(null);
   const [editError, setEditError] = useState("");
   const [closingListing, setClosingListing] = useState(null);
+  const [celebration, setCelebration] = useState(null);
+  const shownCelebrationsRef = useRef(new Set());
 
   const handleCloseDialog = useCallback(() => {
     setClosingListing(null);
   }, []);
+  const closeCelebration = useCallback(() => setCelebration(null), []);
 
   // YES: for a post-sale commission listing the dialog supplies the declared
   // actual sale price and explicit confirmation. Prepaid listings close as sold
@@ -49,6 +57,7 @@ const Profile = () => {
     if (!listing?._id || actionLoading) return;
     setActionLoading(true);
     setAlert({ type: "", message: "" });
+    setCelebration(null);
     try {
       const requestBody = { sold: true };
       if (listing.pricingModel === "POST_SALE_COMMISSION") {
@@ -62,7 +71,11 @@ const Profile = () => {
       );
       const data = res.data?.data || {};
       setClosingListing(null);
-      if (res.data?.paymentRequired === false || !data.payment) {
+
+      // Only a backend response that explicitly confirms a sold closure closed
+      // without an additional payment unlocks the celebration and success UI.
+      const celebrationEvent = getListingSoldCelebration(res, listing._id);
+      if (celebrationEvent) {
         setListings((prev) =>
           prev.map((item) =>
             item._id === listing._id
@@ -75,14 +88,35 @@ const Profile = () => {
           message:
             res.data?.message || t("closureSoldWithoutPaymentSuccess"),
         });
+        if (
+          claimCelebrationOnce(shownCelebrationsRef.current, celebrationEvent)
+        ) {
+          setCelebration({
+            ...celebrationEvent,
+            listingTitle: listing.title || celebrationEvent.listingTitle || "",
+          });
+        }
         return;
       }
-      navigate(`/payment/${listing._id}`, {
-        state: {
-          payment: data.payment,
-          closure: data.closure,
-          listingTitle: listing.title,
-        },
+
+      const paymentRequired =
+        res.data?.paymentRequired === true ||
+        data.paymentRequired === true ||
+        Boolean(data.payment);
+      if (paymentRequired) {
+        navigate(`/payment/${listing._id}`, {
+          state: {
+            payment: data.payment,
+            closure: data.closure,
+            listingTitle: listing.title,
+          },
+        });
+        return;
+      }
+
+      setAlert({
+        type: "error",
+        message: t("closureRequestError"),
       });
     } catch (err) {
       setClosingListing(null);
@@ -378,6 +412,13 @@ const Profile = () => {
           />
         )}
       </div>
+      <CongratulationsModal
+        open={Boolean(celebration)}
+        title={celebration ? t(celebration.titleKey) : ""}
+        message={celebration ? t(celebration.messageKey) : ""}
+        detail={celebration?.listingTitle || ""}
+        onClose={closeCelebration}
+      />
     </div>
   );
 };

@@ -90,7 +90,7 @@ const Register = () => {
             />
           </Link>
           <Link
-            to="/listings"
+            to="/"
             className="inline-flex items-center gap-1 sm:gap-1.5 bg-white hover:bg-gray-50 text-[#dc2626] font-bold text-[11px] sm:text-xs md:text-sm px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-sm border border-gray-100 transition-colors shrink-0"
           >
             <Home size={16} />

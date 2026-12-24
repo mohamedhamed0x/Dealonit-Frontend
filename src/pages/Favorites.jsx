@@ -15,6 +15,7 @@ import { getCategoryName } from "../utils/category";
 import { getListingLocationLabel } from "../constants/saudiCities";
 import { resolveImageUrl } from "../utils/imageUrl";
 import { getApiErrorMessage } from "../utils/apiError";
+import SellerVerificationBadge from "../components/ListingComponents/SellerVerificationBadge";
 
 const Favorites = () => {
   const [favorites, setFavorites] = useState([]);
@@ -167,6 +168,12 @@ const Favorites = () => {
                         <span className="text-xs">
                           {getListingLocationLabel(listing, language)}
                         </span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-[11px] font-semibold text-gray-500">
+                          {listing.userId?.name || t("user")}
+                        </span>
+                        <SellerVerificationBadge listing={listing} />
                       </div>
                     </div>
 

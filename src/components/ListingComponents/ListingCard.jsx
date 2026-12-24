@@ -3,7 +3,6 @@ import {
   MapPin,
   Clock,
   User,
-  CheckCircle,
   Heart,
   Sparkles,
   Camera,
@@ -11,7 +10,6 @@ import {
   Tag,
   Phone,
   MessageCircle,
-  ShieldCheck,
 } from "lucide-react";
 import api from "../../services/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -20,6 +18,7 @@ import { getCategoryName } from "../../utils/category";
 import { resolveImageUrl } from "../../utils/imageUrl";
 import { getListingLocationLabel } from "../../constants/saudiCities";
 import { getConditionLabelKey } from "../../constants/listingConditions";
+import SellerVerificationBadge from "./SellerVerificationBadge";
 
 const ListingCard = ({
   listing,
@@ -253,15 +252,12 @@ const ListingCard = ({
                     <User size={12} />
                   )}
                 </div>
-                <span className="font-semibold text-slate-700 truncate max-w-[100px]">
-                  {listing.userId?.name ||
-                    t("user") ||
-                    (isRTL ? "معلن موثوق" : "Verified User")}
-                </span>
-                <CheckCircle
-                  size={13}
-                  className="text-emerald-500 flex-shrink-0"
-                />
+                <div className="flex min-w-0 flex-wrap items-center gap-1">
+                  <span className="font-semibold text-slate-700 truncate max-w-[90px]">
+                    {listing.userId?.name || t("user") || (isRTL ? "المعلن" : "Seller")}
+                  </span>
+                  <SellerVerificationBadge listing={listing} />
+                </div>
               </div>
 
               {/* وقت النشر */}
@@ -428,10 +424,7 @@ const ListingCard = ({
                   t("user") ||
                   (isRTL ? "المعلن" : "Seller")}
               </span>
-              <ShieldCheck
-                size={12}
-                className="text-emerald-500 flex-shrink-0"
-              />
+              <SellerVerificationBadge listing={listing} />
             </div>
 
             {/* الموقع والمدينة */}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/axios";
 import {
@@ -12,6 +12,11 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { getCategoryName } from "../utils/category";
 import { getApiErrorMessage } from "../utils/apiError";
+import CongratulationsModal from "../components/CongratulationsModal";
+import {
+  claimCelebrationOnce,
+  getListingPublishedCelebration,
+} from "../utils/successCelebrations";
 import {
   POST_SALE_COMMISSION_RATE_PERCENT,
   PRICING_MODELS,
@@ -73,6 +78,9 @@ const AddListing = () => {
   const [imageInputKey, setImageInputKey] = useState(0);
   const [submitError, setSubmitError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [celebration, setCelebration] = useState(null);
+  const shownCelebrationsRef = useRef(new Set());
+  const closeCelebration = useCallback(() => setCelebration(null), []);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
@@ -235,6 +243,7 @@ const AddListing = () => {
 
     setSubmitError("");
     setSuccessMessage("");
+    setCelebration(null);
     setLoading(true);
 
     try {
@@ -303,6 +312,17 @@ const AddListing = () => {
       }
 
       setSuccessMessage(t("listingAdded"));
+      const celebrationEvent = getListingPublishedCelebration(res);
+      if (
+        celebrationEvent &&
+        claimCelebrationOnce(shownCelebrationsRef.current, celebrationEvent)
+      ) {
+        setCelebration({
+          ...celebrationEvent,
+          listingTitle:
+            created?.title || celebrationEvent.listingTitle || form.title,
+        });
+      }
 
       // reset
       setForm({
@@ -855,6 +875,13 @@ const AddListing = () => {
           </button>
         </form>
       </div>
+      <CongratulationsModal
+        open={Boolean(celebration)}
+        title={celebration ? t(celebration.titleKey) : ""}
+        message={celebration ? t(celebration.messageKey) : ""}
+        detail={celebration?.listingTitle || ""}
+        onClose={closeCelebration}
+      />
     </div>
   );
 };

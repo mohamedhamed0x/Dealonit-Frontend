@@ -14,16 +14,19 @@ export const AuthProvider = ({ children }) => {
     if (!token) {
       setUser(null);
       setLoading(false);
-      return;
+      return null;
     }
 
     try {
       const res = await api.get("/users/profile");
-      setUser(res.data.data);
+      const profile = res.data?.data ?? null;
+      setUser(profile);
+      return profile;
     } catch (err) {
       console.error("Authentication error:", err);
       localStorage.removeItem("token");
       setUser(null);
+      return null;
     } finally {
       setLoading(false);
     }

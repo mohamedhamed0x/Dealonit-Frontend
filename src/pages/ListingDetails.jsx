@@ -234,6 +234,7 @@ import {
   X,
   ZoomIn,
   ZoomOut,
+  User,
 } from "lucide-react";
 import { CircularProgress } from "@mui/material";
 import { useLanguage } from "../context/LanguageContext";
@@ -251,6 +252,7 @@ import {
   getPricingModelLabelKey,
 } from "../utils/pricing";
 import { isListingOwner } from "../utils/listingOwnership";
+import SellerVerificationBadge from "../components/ListingComponents/SellerVerificationBadge";
 
 const ListingDetails = () => {
   const { id } = useParams();
@@ -383,6 +385,10 @@ const ListingDetails = () => {
   const ownerViewingListing =
     isListingOwner(listing, user) &&
     (!listing._id || String(listing._id) === String(id));
+  const ownerName =
+    listing.userId && typeof listing.userId === "object"
+      ? listing.userId.name || t("user")
+      : t("user");
   const openViewer = () => {
     if (!currentImageUrl || currentImageFailed) return;
     setZoom(1);
@@ -530,6 +536,22 @@ const ListingDetails = () => {
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
               {listing.title}
             </h1>
+            <div className="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-gray-100 bg-gray-50/70 px-3.5 py-3">
+              <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-[#dc2626]">
+                <User size={16} aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-gray-400">
+                    {t("sellerLabel")}
+                  </span>
+                  <span className="truncate text-sm font-bold text-gray-800">
+                    {ownerName}
+                  </span>
+                </div>
+                <SellerVerificationBadge listing={listing} className="mt-1" />
+              </div>
+            </div>
             {ownerViewingListing && listing.pricingModel && (
               <div className="mb-5 rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-xs font-semibold text-slate-600">
                 <p className="flex items-center justify-between gap-2">

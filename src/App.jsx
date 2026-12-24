@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useState } from "react";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
@@ -21,6 +21,7 @@ import ManageVerifications from "./pages/Admin/ManageVerifications";
 import PaymentResult from "./pages/PaymentResult";
 import PaymentReturn from "./pages/PaymentReturn";
 import RequireAuth from "./components/RequireAuth";
+import GuestRoute from "./components/GuestRoute";
 import Policies from "./pages/Policies";
 
 const protectedElement = (element) => <RequireAuth>{element}</RequireAuth>;
@@ -32,10 +33,18 @@ function App() {
         {" "}
         {/* <--- Wrap routes here */}
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <Login />
+              </GuestRoute>
+            }
+          />
           <Route path="/register" element={<Register />} />
           <Route path="/terms" element={<Policies page="terms" />} />
           <Route path="/privacy" element={<Policies page="privacy" />} />
+          <Route path="/" element={<Listings />} />
           <Route path="/listings" element={<Listings />} />
           <Route
             path="/add-listing"
@@ -67,7 +76,6 @@ function App() {
             path="/admin/commission"
             element={protectedElement(<ManageCommission />)}
           />
-          <Route path="/" element={<Navigate to="/listings" replace />} />
         </Routes>
       </Layout>
     </BrowserRouter>
