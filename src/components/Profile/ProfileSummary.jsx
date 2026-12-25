@@ -59,19 +59,28 @@ const ProfileSummary = ({
             placeholder={isArabic ? "البريد الإلكتروني" : "Email"}
             className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
           />
-          <input
-            type="tel"
-            name="phone"
-            inputMode="numeric"
-            maxLength={10}
-            pattern="05[0-9]{8}"
-            value={profileData.phone}
-            onChange={(e) =>
-              setProfileData({ ...profileData, phone: e.target.value })
-            }
-            placeholder={isArabic ? "05xxxxxxxx" : "05xxxxxxxx"}
-            className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
-          />
+          <div className="space-y-1">
+            <input
+              type="tel"
+              name="phone"
+              inputMode="numeric"
+              autoComplete="tel"
+              maxLength={10}
+              pattern="05[0-9]{8}"
+              aria-label={isArabic ? "رقم الهاتف" : "Phone number"}
+              value={profileData.phone}
+              onChange={(e) =>
+                setProfileData({ ...profileData, phone: e.target.value })
+              }
+              placeholder="05xxxxxxxx"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-red-500"
+            />
+            <p className="px-1 text-[10px] font-semibold text-slate-400">
+              {isArabic
+                ? "رقم جوال سعودي يبدأ بـ 05 ويتكون من 10 أرقام (اختياري)"
+                : "Saudi mobile number starting with 05 (10 digits, optional)"}
+            </p>
+          </div>
           <div className="flex gap-2 md:col-span-3">
             <button
               disabled={isSavingProfile}
@@ -105,7 +114,12 @@ const ProfileSummary = ({
               <Phone size={15} className="text-[#dc2626]" />
               <span className="text-xs">{isArabic ? "الهاتف" : "Phone"}</span>
             </div>
-            <p className="mt-1 truncate text-xs font-bold text-slate-800">
+            <p
+              dir={user.phone ? "ltr" : undefined}
+              className={`mt-1 truncate text-xs font-bold text-slate-800 ${
+                user.phone ? "text-start tabular-nums" : ""
+              }`}
+            >
               {user.phone || (isArabic ? "غير مضاف" : "Not specified")}
             </p>
           </div>

@@ -5,6 +5,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { getCategoryName } from "../utils/category";
 import { resolveImageUrl } from "../utils/imageUrl";
 import { getApiErrorMessage } from "../utils/apiError";
+import { getListingSellerPhone } from "../utils/sellerPhone";
 import { formatMinorToSar } from "../utils/commission";
 import {
   formatPricingDate,
@@ -302,6 +303,7 @@ const Admin = () => {
   const { direction, language, t } = useLanguage();
   const isRTL = direction === "rtl";
   const adminId = user?._id || user?.id || null;
+  const selectedSellerPhone = getListingSellerPhone(selectedListing);
   const requestSeq = useRef(0);
 
   const fetchListings = useCallback(async () => {
@@ -1115,16 +1117,25 @@ const Admin = () => {
                     <div className="truncate text-[11px] text-slate-400">
                       {selectedListing.userId?.email || ""}
                     </div>
+                    {selectedSellerPhone && (
+                      <div
+                        dir="ltr"
+                        className="truncate text-[11px] font-semibold text-slate-500 tabular-nums"
+                      >
+                        {selectedSellerPhone}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* أزرار الاتصال إن توفرت */}
                 <div className="flex items-center gap-1.5">
-                  {selectedListing.phone && (
+                  {selectedSellerPhone && (
                     <a
-                      href={`tel:${selectedListing.phone}`}
+                      href={`tel:${selectedSellerPhone}`}
                       className="p-2 rounded-xl bg-white text-slate-700 hover:text-red-600 border border-slate-200 shadow-sm"
-                      title={t("call")}
+                      title={`${t("callSeller")}: ${selectedSellerPhone}`}
+                      aria-label={`${t("callSeller")}: ${selectedSellerPhone}`}
                     >
                       <Phone size={15} />
                     </a>

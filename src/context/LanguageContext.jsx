@@ -109,6 +109,7 @@ const translations = {
     registerSuccess: "تم إنشاء الحساب بنجاح! جارٍ تحويلك إلى صفحة تسجيل الدخول...",
     phoneOptional: "رقم الهاتف (اختياري)",
     phonePlaceholder: "05xxxxxxxx",
+    phoneUnavailable: "رقم الهاتف غير متوفر",
     namePlaceholder: "أدخل اسمك الكامل",
     termsAgreementPrefix: "بالضغط على إنشاء حساب، أنت توافق على",
     termsOfUse: "شروط الاستخدام",
@@ -121,6 +122,7 @@ const translations = {
     "errors.timeout": "انتهت مهلة الطلب. حاول مرة أخرى.",
     profileLoadListingsError: "تعذر تحميل إعلاناتك",
     profileUpdateError: "تعذر تحديث البيانات",
+    profileUpdateSuccess: "تم تحديث البيانات بنجاح",
     listingUpdateError: "تعذر تعديل الإعلان",
     listingDeleteError: "تعذر حذف الإعلان",
     favoriteUpdateError: "تعذر تحديث المفضلة",
@@ -159,6 +161,7 @@ const translations = {
     listingDescription: "الوصف",
     chat: "دردشة",
     call: "اتصال",
+    callSeller: "الاتصال بالبائع",
     contactNow: "تواصل الآن",
     loginRequired: "سجل دخولك أولاً",
     loginRequiredTitle: "تسجيل الدخول مطلوب",
@@ -365,10 +368,8 @@ const translations = {
       "لا يوجد دفع مقدم. يُنشر الإعلان مباشرة، وعند البيع تُحتسب عمولة 1% فقط على سعر البيع الفعلي الذي يدخله البائع.",
     pricingPostSaleAmanahNote:
       "الأمانة: عند إتمام البيع، أدخل سعر البيع الفعلي والصحيح بأمانة، وستُحتسب عمولة 1% بناءً على هذا السعر، مع بقاء السعر الأصلي المعروض في الإعلان دون تغيير.",
-    pricingPostSaleAckLabel:
-      "أقرّ بشروط الأمانة، وأتعهد بإدخال سعر البيع الفعلي والصحيح عند إتمام البيع، وأوافق على احتساب عمولة 1% بناءً على هذا السعر.",
-    pricingPostSaleAckRequired:
-      "يجب الإقرار بشروط الأمانة قبل اختيار خيار العمولة بعد البيع.",
+    pricingPostSaleInfoNote:
+      "ملاحظة: عند إتمام البيع، يُدخل البائع سعر البيع الفعلي بأمانة، وتُحتسب عمولة 1% بناءً على هذا السعر.",
     pricingPostSaleZeroUpfront: "0 ر.س الآن",
     pricingPostSalePublished: "يُنشر الإعلان فورًا بعد التحقق العادي.",
     pricingPostSaleRate: "نسبة العمولة",
@@ -459,6 +460,7 @@ const translations = {
       "لا يمكن حذف إعلان مدفوع مسبقًا لأن سجل الدفع الموثق يجب حفظه",
     pricingPostSaleProceed: "المتابعة إلى الدفع",
     sellerLabel: "البائع",
+    sellerPhoneLabel: "رقم البائع",
     sellerVerificationVerified: "موثق",
     sellerVerificationUnverified: "غير موثق",
     sellerVerificationVerifiedTooltip:
@@ -580,6 +582,7 @@ const translations = {
     registerSuccess: "Account created successfully! Redirecting to the login page...",
     phoneOptional: "Phone number (optional)",
     phonePlaceholder: "05xxxxxxxx",
+    phoneUnavailable: "Phone number unavailable",
     namePlaceholder: "Enter your full name",
     termsAgreementPrefix: "By creating an account, you agree to the",
     termsOfUse: "Terms of Use",
@@ -592,6 +595,7 @@ const translations = {
     "errors.timeout": "The request timed out. Please try again.",
     profileLoadListingsError: "Could not load your listings",
     profileUpdateError: "Could not update profile",
+    profileUpdateSuccess: "Profile updated successfully",
     listingUpdateError: "Could not update listing",
     listingDeleteError: "Could not delete listing",
     favoriteUpdateError: "Could not update favorites",
@@ -630,6 +634,7 @@ const translations = {
     listingDescription: "Description",
     chat: "Chat",
     call: "Call",
+    callSeller: "Call seller",
     contactNow: "Contact now",
     loginRequired: "Please log in first",
     loginRequiredTitle: "Log in to continue",
@@ -847,10 +852,8 @@ const translations = {
       "No upfront payment. The listing is published immediately, and when sold a 1% commission is calculated only on the actual selling price entered by the seller.",
     pricingPostSaleAmanahNote:
       "Amanah (trust): when the sale is completed, enter the actual and correct selling price honestly. A 1% commission is calculated based on that price, while the original price displayed in the listing remains unchanged.",
-    pricingPostSaleAckLabel:
-      "I acknowledge the Amanah terms, pledge to enter the actual and correct selling price upon completing the sale, and agree to calculate a 1% commission based on that price.",
-    pricingPostSaleAckRequired:
-      "You must acknowledge the Amanah terms before selecting the post-sale commission option.",
+    pricingPostSaleInfoNote:
+      "Note: when the sale is completed, the seller enters the actual selling price honestly, and the 1% commission is calculated based on that price.",
     pricingPostSaleZeroUpfront: "SAR 0 now",
     pricingPostSalePublished:
       "The listing is published immediately after normal validation.",
@@ -942,6 +945,7 @@ const translations = {
       "A paid prepaid listing cannot be deleted because its verified payment record must be preserved",
     pricingPostSaleProceed: "Continue to payment",
     sellerLabel: "Seller",
+    sellerPhoneLabel: "Seller phone",
     sellerVerificationVerified: "Verified",
     sellerVerificationUnverified: "Unverified",
     sellerVerificationVerifiedTooltip:

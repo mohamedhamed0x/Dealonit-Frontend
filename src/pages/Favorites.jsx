@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   Heart,
   MapPin,
+  Phone,
   Trash2,
   ChevronLeft,
   ShoppingBag,
@@ -15,6 +16,7 @@ import { getCategoryName } from "../utils/category";
 import { getListingLocationLabel } from "../constants/saudiCities";
 import { resolveImageUrl } from "../utils/imageUrl";
 import { getApiErrorMessage } from "../utils/apiError";
+import { getListingSellerPhone } from "../utils/sellerPhone";
 import SellerVerificationBadge from "../components/ListingComponents/SellerVerificationBadge";
 
 const Favorites = () => {
@@ -121,7 +123,9 @@ const Favorites = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            {favorites.map((listing) => (
+            {favorites.map((listing) => {
+              const sellerPhone = getListingSellerPhone(listing);
+              return (
               <div
                 key={listing._id}
                 onClick={() => navigate(`/listing/${listing._id}`)}
@@ -174,6 +178,20 @@ const Favorites = () => {
                           {listing.userId?.name || t("user")}
                         </span>
                         <SellerVerificationBadge listing={listing} />
+                        {sellerPhone && (
+                          <a
+                            href={`tel:${sellerPhone}`}
+                            onClick={(event) => event.stopPropagation()}
+                            title={`${t("callSeller")}: ${sellerPhone}`}
+                            aria-label={`${t("callSeller")}: ${sellerPhone}`}
+                            className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1 text-[11px] font-bold text-[#dc2626] transition-colors hover:bg-red-100"
+                          >
+                            <Phone size={11} aria-hidden="true" />
+                            <span dir="ltr" className="tabular-nums">
+                              {sellerPhone}
+                            </span>
+                          </a>
+                        )}
                       </div>
                     </div>
 
@@ -209,7 +227,8 @@ const Favorites = () => {
                   </span>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

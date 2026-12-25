@@ -243,17 +243,49 @@ const Profile = () => {
     setAlert({ type: "", message: "" });
 
     try {
-      const response = await api.put("/users/me", {
-        ...profileData,
+      const response = await api.put(
+        "/users/me",
+        {
+          name: profileData.name,
+          email: profileData.email,
+          phone: normalizedPhone,
+        },
+        { params: { lang: language } },
+      );
+      const updatedUser = response.data?.data || response.data || {};
+      const nextUser = {
+        ...user,
+        ...updatedUser,
         phone: normalizedPhone,
+      };
+      setUser(nextUser);
+      setProfileData({
+        name: nextUser.name || "",
+        email: nextUser.email || "",
+        phone: nextUser.phone || "",
       });
-      setUser({ ...user, ...(response.data?.data || response.data) });
+      // Keep the seller phone shown on listings in sync immediately after the
+      // profile update; public pages fetch the updated value from the backend.
+      setListings((current) =>
+        current.map((item) => {
+          const owner = item?.userId;
+          if (
+            owner &&
+            typeof owner === "object" &&
+            String(owner._id ?? owner.id) === String(userId)
+          ) {
+            return {
+              ...item,
+              userId: { ...owner, phone: nextUser.phone || "" },
+            };
+          }
+          return item;
+        }),
+      );
       setIsEditingProfile(false);
       setAlert({
         type: "success",
-        message: isArabic
-          ? "تم تحديث البيانات بنجاح"
-          : "Profile updated successfully",
+        message: t("profileUpdateSuccess"),
       });
     } catch (err) {
       setAlert({

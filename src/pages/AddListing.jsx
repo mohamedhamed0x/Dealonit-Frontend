@@ -69,10 +69,8 @@ const AddListing = () => {
   });
 
   const [pricingModel, setPricingModel] = useState("");
-  const [amanahAcknowledged, setAmanahAcknowledged] = useState(false);
   const [priceError, setPriceError] = useState("");
   const [pricingError, setPricingError] = useState("");
-  const [amanahError, setAmanahError] = useState("");
   const prepaidPricing = buildPrepaidPricing();
 
   const [images, setImages] = useState([]);
@@ -96,32 +94,13 @@ const AddListing = () => {
   const isPetSelected = isPetCategory(selectedCategory);
 
   const handleSelectPricing = (model) => {
-    if (
-      model === PRICING_MODELS.POST_SALE_COMMISSION &&
-      !amanahAcknowledged
-    ) {
-      setAmanahError(t("pricingPostSaleAckRequired"));
-      return;
-    }
     setPricingModel(model);
     setPricingError("");
-    if (model === PRICING_MODELS.PREPAID) setAmanahError("");
-  };
-
-  const handleAmanahChange = (checked) => {
-    setAmanahAcknowledged(checked);
-    setAmanahError("");
-    if (!checked && pricingModel === PRICING_MODELS.POST_SALE_COMMISSION) {
-      setPricingModel("");
-      setPricingError(t("pricingPostSaleAckRequired"));
-    }
   };
 
   const resetPricingState = () => {
     setPricingModel("");
-    setAmanahAcknowledged(false);
     setPricingError("");
-    setAmanahError("");
   };
 
   useEffect(() => {
@@ -230,13 +209,6 @@ const AddListing = () => {
       setPricingError(t("pricingModelRequired"));
       return;
     }
-    if (
-      pricingModel === PRICING_MODELS.POST_SALE_COMMISSION &&
-      !amanahAcknowledged
-    ) {
-      setAmanahError(t("pricingPostSaleAckRequired"));
-      return;
-    }
 
     const conditionValue = getConditionValueForCategory(
       form.condition,
@@ -278,8 +250,10 @@ const AddListing = () => {
       data.append("listingType", form.listingType);
       data.append("description", form.description);
       data.append("pricingModel", pricingModel);
+      // Selecting the post-sale option is the single action required to use
+      // it; the backend still records the Amanah acknowledgement audit fields.
       if (pricingModel === PRICING_MODELS.POST_SALE_COMMISSION) {
-        data.append("amanahAcknowledged", amanahAcknowledged ? "true" : "false");
+        data.append("amanahAcknowledged", "true");
       }
 
       images.forEach((img) => {
@@ -567,16 +541,12 @@ const AddListing = () => {
                   pricingModel,
                   option.model,
                 );
-                const isPostSale =
-                  option.model === PRICING_MODELS.POST_SALE_COMMISSION;
-                const lockedByAmanah = isPostSale && !amanahAcknowledged;
                 return (
                   <div
                     key={option.model}
                     data-pricing-model={option.model}
                     role="radio"
                     aria-checked={selected}
-                    aria-disabled={lockedByAmanah}
                     tabIndex={0}
                     onClick={() => handleSelectPricing(option.model)}
                     onKeyDown={(event) => {
@@ -653,9 +623,6 @@ const AddListing = () => {
                       </div>
                     ) : (
                       <div className="mt-3 space-y-2.5 rounded-xl border border-gray-200 bg-white p-3 text-[11px] font-semibold text-gray-600">
-                        <p className="text-[11px] leading-5 text-gray-600">
-                          {t("pricingPostSaleAmanahNote")}
-                        </p>
                         <p>{t("pricingPostSaleZeroUpfront")}</p>
                         <p>
                           {t("pricingPostSaleRate")}:{" "}
@@ -663,26 +630,13 @@ const AddListing = () => {
                         </p>
                         <p>{t("pricingPostSalePublished")}</p>
                         <p>{t("pricingPostSaleNoSaleNote")}</p>
-                        <div className="flex items-start gap-2 border-t border-gray-100 pt-2">
-                          <input
-                            id="amanah-acknowledgement"
-                            type="checkbox"
-                            checked={amanahAcknowledged}
-                            disabled={loading}
-                            onClick={(event) => event.stopPropagation()}
-                            onChange={(e) =>
-                              handleAmanahChange(e.target.checked)
-                            }
-                            className="mt-0.5 h-4 w-4 flex-shrink-0 accent-[#dc2626]"
-                          />
-                          <label
-                            htmlFor="amanah-acknowledgement"
-                            onClick={(event) => event.stopPropagation()}
-                            className="text-[11px] leading-5 text-gray-700"
-                          >
-                            {t("pricingPostSaleAckLabel")}
-                          </label>
-                        </div>
+                        <p
+                          role="note"
+                          data-pricing-note="post-sale-amanah"
+                          className="border-t border-gray-100 pt-2 text-[11px] leading-5 text-gray-600"
+                        >
+                          {t("pricingPostSaleInfoNote")}
+                        </p>
                       </div>
                     )}
                   </div>
@@ -690,14 +644,6 @@ const AddListing = () => {
               })}
             </div>
 
-            {amanahError && (
-              <p
-                role="alert"
-                className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700"
-              >
-                {amanahError}
-              </p>
-            )}
             {pricingError && (
               <p
                 role="alert"

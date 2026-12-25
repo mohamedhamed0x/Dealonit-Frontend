@@ -252,6 +252,7 @@ import {
   getPricingModelLabelKey,
 } from "../utils/pricing";
 import { isListingOwner } from "../utils/listingOwnership";
+import { getListingSellerPhone } from "../utils/sellerPhone";
 import SellerVerificationBadge from "../components/ListingComponents/SellerVerificationBadge";
 
 const ListingDetails = () => {
@@ -389,6 +390,7 @@ const ListingDetails = () => {
     listing.userId && typeof listing.userId === "object"
       ? listing.userId.name || t("user")
       : t("user");
+  const sellerPhone = getListingSellerPhone(listing);
   const openViewer = () => {
     if (!currentImageUrl || currentImageFailed) return;
     setZoom(1);
@@ -549,7 +551,28 @@ const ListingDetails = () => {
                     {ownerName}
                   </span>
                 </div>
-                <SellerVerificationBadge listing={listing} className="mt-1" />
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <SellerVerificationBadge listing={listing} />
+                  {sellerPhone ? (
+                    <a
+                      href={`tel:${sellerPhone}`}
+                      title={`${t("callSeller")}: ${sellerPhone}`}
+                      aria-label={`${t("callSeller")}: ${sellerPhone}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold leading-none text-emerald-700 transition-colors hover:bg-emerald-100"
+                    >
+                      <Phone size={12} aria-hidden="true" />
+                      <span>{t("sellerPhoneLabel")}:</span>
+                      <span dir="ltr" className="tabular-nums">
+                        {sellerPhone}
+                      </span>
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold leading-none text-slate-400">
+                      <Phone size={12} aria-hidden="true" />
+                      {t("phoneUnavailable")}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
             {ownerViewingListing && listing.pricingModel && (
@@ -667,9 +690,25 @@ const ListingDetails = () => {
               >
                 <MessageCircle /> {t("chat")}
               </button>
-              <button className="bg-gray-900 text-white font-black py-4 rounded-2xl flex justify-center gap-2 transition-all hover:bg-black">
-                <Phone /> {t("call")}
-              </button>
+              {sellerPhone ? (
+                <a
+                  href={`tel:${sellerPhone}`}
+                  aria-label={`${t("callSeller")}: ${sellerPhone}`}
+                  className="bg-gray-900 text-white font-black py-4 rounded-2xl flex justify-center items-center gap-2 shadow-lg shadow-gray-200 transition-all hover:bg-black"
+                >
+                  <Phone aria-hidden="true" /> {t("call")}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  title={t("phoneUnavailable")}
+                  aria-label={t("phoneUnavailable")}
+                  className="bg-gray-100 text-gray-400 font-black py-4 rounded-2xl flex justify-center items-center gap-2 cursor-not-allowed"
+                >
+                  <Phone aria-hidden="true" /> {t("call")}
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -739,9 +778,26 @@ const ListingDetails = () => {
 
       {/* Mobile Floating Bottom Bar - يظهر بشكل منفصل عن منيو الموقع */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t p-4 flex gap-3 z-[60] shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
-        <button className="bg-gray-100 p-4 rounded-2xl text-gray-700">
-          <Phone />
-        </button>
+        {sellerPhone ? (
+          <a
+            href={`tel:${sellerPhone}`}
+            aria-label={`${t("callSeller")}: ${sellerPhone}`}
+            title={`${t("callSeller")}: ${sellerPhone}`}
+            className="bg-gray-100 p-4 rounded-2xl text-gray-700 flex items-center justify-center"
+          >
+            <Phone aria-hidden="true" />
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-label={t("phoneUnavailable")}
+            title={t("phoneUnavailable")}
+            className="bg-gray-50 p-4 rounded-2xl text-gray-300 cursor-not-allowed"
+          >
+            <Phone aria-hidden="true" />
+          </button>
+        )}
         <button
           onClick={handleStartChat}
           className="flex-1 bg-[#dc2626] text-white font-black py-4 rounded-2xl flex justify-center gap-2 shadow-lg shadow-red-100 active:scale-95 transition-transform"

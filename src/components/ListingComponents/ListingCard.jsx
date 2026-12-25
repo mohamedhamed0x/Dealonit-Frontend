@@ -18,6 +18,7 @@ import { getCategoryName } from "../../utils/category";
 import { resolveImageUrl } from "../../utils/imageUrl";
 import { getListingLocationLabel } from "../../constants/saudiCities";
 import { getConditionLabelKey } from "../../constants/listingConditions";
+import { getListingSellerPhone, getSellerTelHref } from "../../utils/sellerPhone";
 import SellerVerificationBadge from "./SellerVerificationBadge";
 
 const ListingCard = ({
@@ -30,6 +31,8 @@ const ListingCard = ({
   const { t, direction, language } = useLanguage();
   const isRTL = direction === "rtl";
   const categoryName = getCategoryName(listing.category, language);
+  const sellerPhone = getListingSellerPhone(listing);
+  const sellerTelHref = getSellerTelHref(sellerPhone);
 
   // فحص ذكي لمعرفة هل الإعلان موجود في مفضلة المستخدم الحالية
   const checkIfFavorited = () => {
@@ -62,6 +65,12 @@ const ListingCard = ({
     if (val && val !== key) return val;
     return isRTL ? arText : enText;
   };
+
+  const callSellerLabel = translate(
+    "callSeller",
+    "اتصال بالبائع",
+    "Call seller",
+  );
 
   // تجهيز رابط الصورة الأساسية مع صورة بديلة في حال الفقدان
   const firstImage = listing?.images?.[0];
@@ -116,16 +125,6 @@ const ListingCard = ({
       console.error("Error toggling favorite:", err);
     } finally {
       setLoadingFavorite(false);
-    }
-  };
-
-  // معالجة أزرار التواصل السريع
-  const handleContactAction = (e, type) => {
-    e.stopPropagation();
-    if (type === "call" && listing?.phone) {
-      window.open(`tel:${listing.phone}`);
-    } else if (type === "whatsapp" && listing?.whatsapp) {
-      window.open(`https://wa.me/${listing.whatsapp}`);
     }
   };
 
@@ -268,6 +267,22 @@ const ListingCard = ({
                   (isRTL ? "منذ قليل" : "Just now")}
               </span>
             </div>
+
+            {/* رقم هاتف البائع للاتصال المباشر */}
+            {sellerTelHref && (
+              <a
+                href={sellerTelHref}
+                onClick={(event) => event.stopPropagation()}
+                title={`${callSellerLabel}: ${sellerPhone}`}
+                aria-label={`${callSellerLabel}: ${sellerPhone}`}
+                className="flex w-fit items-center gap-1.5 rounded-lg bg-red-50 px-2 py-1 text-[11px] font-bold text-[#dc2626] transition-colors hover:bg-red-100"
+              >
+                <Phone size={11} className="flex-shrink-0" aria-hidden="true" />
+                <span dir="ltr" className="tabular-nums">
+                  {sellerPhone}
+                </span>
+              </a>
+            )}
 
             {/* الموقع الجغرافي */}
             <div className="flex items-center gap-1 text-slate-400 text-xs">
@@ -426,6 +441,22 @@ const ListingCard = ({
               </span>
               <SellerVerificationBadge listing={listing} />
             </div>
+
+            {/* رقم هاتف البائع للاتصال المباشر */}
+            {sellerTelHref && (
+              <a
+                href={sellerTelHref}
+                onClick={(event) => event.stopPropagation()}
+                title={`${callSellerLabel}: ${sellerPhone}`}
+                aria-label={`${callSellerLabel}: ${sellerPhone}`}
+                className="flex items-center gap-1 rounded-lg bg-red-50 px-2 py-1 text-[11px] font-bold text-[#dc2626] transition-colors hover:bg-red-100"
+              >
+                <Phone size={11} className="flex-shrink-0" aria-hidden="true" />
+                <span dir="ltr" className="tabular-nums">
+                  {sellerPhone}
+                </span>
+              </a>
+            )}
 
             {/* الموقع والمدينة */}
             <div className="flex items-center gap-1 text-slate-500 text-[11px] sm:text-xs">
