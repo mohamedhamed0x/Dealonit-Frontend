@@ -1,4 +1,10 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import api from "../services/axios";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,15 +21,29 @@ import CategoryBar from "../components/ListingComponents/CategoryBar";
 import ListingCard from "../components/ListingComponents/ListingCard";
 import { useLanguage } from "../context/LanguageContext";
 import { getCategoryName } from "../utils/category";
+import {
+  buildListingParams,
+  mergeListings,
+  parseListingPage,
+} from "../utils/listingQuery";
+
+const SEARCH_DEBOUNCE_MS = 400;
 
 const Listings = () => {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const requestRef = useRef(null);
 
   // نستخدم "all" كمعرّف ثابت لا يتأثر بتغيير اللغة
   const [activeCat, setActiveCat] = useState("all");
   const [categories, setCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [viewMode, setViewMode] = useState("list");
 
@@ -37,20 +57,12 @@ const Listings = () => {
     return isRTL ? arText : enText;
   };
 
-  // جلب البيانات من الخادم
+  // جلب الفئات مرة واحدة
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchCategories = async () => {
       try {
-        setLoading(true);
-        const [listingsRes, categoriesRes] = await Promise.all([
-          api.get("/listings"),
-          api.get("/categories"),
-        ]);
-
-        const rawCategories =
-          categoriesRes.data?.data || categoriesRes.data || [];
-
-        setListings(listingsRes.data?.data || listingsRes.data || []);
+        const res = await api.get("/categories");
+        const rawCategories = res.data?.data || res.data || [];
 
         // إضافة فئة "الكل" كأول عنصر مع الحفاظ على كامل بيانات الفئات (nameAr, nameEn, slug)
         setCategories([
@@ -64,50 +76,76 @@ const Listings = () => {
           ...rawCategories.filter((c) => c.isActive !== false),
         ]);
       } catch (err) {
-        console.error("Error fetching listings:", err);
-      } finally {
-        setLoading(false);
+        console.error("Error fetching categories:", err);
       }
     };
-    fetchData();
+    fetchCategories();
   }, []);
 
-  // تصفية وترتيب الإعلانات بدقة عالية تدعم الـ ID والـ Slug والاسم
-  const filteredAndSortedListings = useMemo(() => {
-    return listings
-      .filter((l) => {
-        // فلترة الفئة بطريقة ذكية تضمن العمل مع الـ ID أو الـ Slug أو الـ Name
-        const isAll =
-          !activeCat ||
-          activeCat === "all" ||
-          activeCat === "الكل" ||
-          activeCat === "All";
+  // تأخير البحث حتى يتوقف المستخدم عن الكتابة لتقليل الطلبات على الخادم
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setDebouncedSearch(searchQuery.trim()),
+      SEARCH_DEBOUNCE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
-        const matchesCategory =
-          isAll ||
-          l.category === activeCat ||
-          l.category?._id === activeCat ||
-          l.category?.slug === activeCat ||
-          l.category?.name === activeCat ||
-          l.category?.nameAr === activeCat ||
-          l.category?.nameEn === activeCat;
+  // البحث والفئة والترتيب والصفحات تتم كلها على الخادم
+  const loadPage = useCallback(
+    async (targetPage) => {
+      // إلغاء الطلب السابق حتى لا تستبدل نتيجة قديمة نتيجة أحدث
+      requestRef.current?.abort();
+      const controller = new AbortController();
+      requestRef.current = controller;
 
-        // فلترة البحث الفوري
-        const query = searchQuery.trim().toLowerCase();
-        const matchesSearch =
-          !query ||
-          l.title?.toLowerCase().includes(query) ||
-          l.description?.toLowerCase().includes(query) ||
-          l.location?.toLowerCase().includes(query);
+      const isFirstPage = targetPage === 1;
+      setLoading(isFirstPage);
+      setLoadingMore(!isFirstPage);
+      setLoadError(false);
 
-        return matchesCategory && matchesSearch;
-      })
-      .sort((a, b) => {
-        if (sortBy === "priceAsc") return (a.price || 0) - (b.price || 0);
-        if (sortBy === "priceDesc") return (b.price || 0) - (a.price || 0);
-        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-      });
-  }, [listings, activeCat, searchQuery, sortBy]);
+      try {
+        const res = await api.get("/listings", {
+          params: buildListingParams({
+            page: targetPage,
+            search: debouncedSearch,
+            category: activeCat,
+            sortBy,
+          }),
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+
+        const result = parseListingPage(res.data);
+        setListings((prev) =>
+          isFirstPage ? result.items : mergeListings(prev, result.items),
+        );
+        setTotal(result.total);
+        setHasMore(result.hasMore);
+        setPage(targetPage);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error("Error fetching listings:", err);
+        if (isFirstPage) {
+          setListings([]);
+          setTotal(0);
+          setHasMore(false);
+        }
+        setLoadError(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [debouncedSearch, activeCat, sortBy],
+  );
+
+  useEffect(() => {
+    loadPage(1);
+    return () => requestRef.current?.abort();
+  }, [loadPage]);
 
   // اسم الفئة المحددة حالياً للعرض في التقرير الصغير
   const currentCategoryLabel = useMemo(() => {
@@ -124,6 +162,7 @@ const Listings = () => {
   const handleResetFilters = () => {
     setActiveCat("all");
     setSearchQuery("");
+    setDebouncedSearch("");
     setSortBy("newest");
   };
 
@@ -146,7 +185,7 @@ const Listings = () => {
                   )}
                 </span>
                 <span className="text-xs bg-red-50 text-[#dc2626] font-extrabold px-2 py-0.5 rounded-full border border-red-100">
-                  {listings.length} {translate("ads", "إعلان", "ads")}
+                  {total} {translate("ads", "إعلان", "ads")}
                 </span>
               </h1>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -284,8 +323,10 @@ const Listings = () => {
           <span>
             {translate("showing", "عرض", "Showing")}{" "}
             <strong className="text-slate-700 font-bold">
-              {filteredAndSortedListings.length}
+              {listings.length}
             </strong>{" "}
+            {translate("of", "من", "of")}{" "}
+            <strong className="text-slate-700 font-bold">{total}</strong>{" "}
             {translate("results", "نتيجة", "results")}
           </span>
           {activeCat !== "all" && (
@@ -320,10 +361,30 @@ const Listings = () => {
               </div>
             ))}
           </div>
+        ) : loadError && listings.length === 0 ? (
+          <div
+            role="alert"
+            className="bg-white rounded-3xl p-12 text-center border border-slate-100 shadow-sm max-w-lg mx-auto mt-8"
+          >
+            <p className="text-sm font-bold text-slate-800 mb-4">
+              {translate(
+                "listingsLoadError",
+                "تعذر تحميل الإعلانات",
+                "Could not load listings",
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => loadPage(1)}
+              className="px-5 py-2.5 rounded-xl bg-[#dc2626] hover:bg-red-700 text-white text-xs font-bold transition-all active:scale-95"
+            >
+              {translate("tryAgain", "إعادة المحاولة", "Try again")}
+            </button>
+          </div>
         ) : (
           <div>
             <AnimatePresence>
-              {filteredAndSortedListings.length > 0 ? (
+              {listings.length > 0 ? (
                 <div
                   className={
                     viewMode === "grid"
@@ -331,7 +392,7 @@ const Listings = () => {
                       : "flex flex-col gap-3"
                   }
                 >
-                  {filteredAndSortedListings.map((listing, index) => (
+                  {listings.map((listing, index) => (
                     <motion.div
                       key={listing._id || listing.id || index}
                       initial={{ opacity: 0, y: 10 }}
@@ -389,6 +450,30 @@ const Listings = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {hasMore && (
+              <div className="flex flex-col items-center gap-2 mt-6">
+                {loadError && (
+                  <p role="alert" className="text-xs text-[#dc2626]">
+                    {translate(
+                      "loadMoreError",
+                      "تعذر تحميل المزيد من الإعلانات",
+                      "Could not load more listings",
+                    )}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => loadPage(page + 1)}
+                  disabled={loadingMore}
+                  className="px-6 py-2.5 rounded-xl bg-white border border-slate-200 text-[#dc2626] hover:bg-red-50 text-sm font-bold shadow-sm transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {loadingMore
+                    ? translate("loadingMore", "جاري التحميل...", "Loading...")
+                    : translate("loadMore", "عرض المزيد", "Load more")}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </main>
